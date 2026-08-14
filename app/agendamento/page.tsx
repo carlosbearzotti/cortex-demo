@@ -8,6 +8,7 @@ import { Breadcrumb } from '@/components/agendamento/breadcrumb'
 import { InformacoesPaciente } from '@/components/agendamento/informacoes-paciente'
 import { PlanoCuidadoTabs } from '@/components/agendamento/plano-cuidado-tabs'
 import { WidgetSolicitacao } from '@/components/agendamento/widget-solicitacao'
+import { NavegacaoLateral } from '@/components/navegacao-lateral'
 
 const PACIENTE_MOCK = {
   nome: 'Maria Oliveira Santos',
@@ -30,7 +31,10 @@ export default function AgendamentoPage() {
   const [usuario] = useState('maria.santos')
 
   return (
-    <main className="flex min-h-screen flex-col bg-neutral-100">
+    <main className="flex min-h-screen bg-neutral-100">
+      <NavegacaoLateral />
+
+      <div className="flex min-w-0 flex-1 flex-col">
       {/* Topbar */}
       <header className="flex h-14 items-center justify-between border-b border-border bg-white px-6">
         <div className="flex items-center gap-3">
@@ -71,6 +75,7 @@ export default function AgendamentoPage() {
         disponibilidade={TICKET_MOCK.disponibilidade}
         motivo={TICKET_MOCK.motivo}
       />
+      </div>
     </main>
   )
 }

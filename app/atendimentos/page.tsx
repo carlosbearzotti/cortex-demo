@@ -5,12 +5,16 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import { PainelAtendimentos } from '@/components/atendimentos/painel-atendimentos'
+import { NavegacaoLateral } from '@/components/navegacao-lateral'
 
 export default function AtendimentosPage() {
   const [usuario] = useState('maria.santos')
 
   return (
-    <main className="flex min-h-screen flex-col bg-neutral-100">
+    <main className="flex min-h-screen bg-neutral-100">
+      <NavegacaoLateral />
+
+      <div className="flex min-w-0 flex-1 flex-col">
       {/* Topbar */}
       <header className="flex h-14 items-center justify-between border-b border-border bg-white px-6">
         <div className="flex items-center gap-3">
@@ -49,6 +53,7 @@ export default function AtendimentosPage() {
         <section className="rounded-2xl bg-white p-6 shadow-sm">
           <PainelAtendimentos />
         </section>
+      </div>
       </div>
     </main>
   )
