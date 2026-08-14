@@ -1,0 +1,158 @@
+'use client'
+
+import { ChevronDown, Clipboard, Info } from 'lucide-react'
+import { useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+
+interface WidgetSolicitacaoProps {
+  disponibilidade?: string
+  motivo?: string
+  onFinalizar?: () => void
+  onCancelar?: () => void
+  onPausar?: () => void
+}
+
+export function WidgetSolicitacao({
+  disponibilidade,
+  motivo,
+  onFinalizar,
+  onCancelar,
+  onPausar,
+}: WidgetSolicitacaoProps) {
+  const [aberto, setAberto] = useState(false)
+  const [data, setData] = useState('')
+  const [horario, setHorario] = useState('')
+  const [observacoes, setObservacoes] = useState('')
+
+  const canFinalizar = Boolean(data && horario)
+
+  const formatarDisponibilidade = (value?: string) => {
+    if (!value) return ''
+    return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
+  }
+
+  return (
+    <div
+      className="fixed bottom-0 right-8 z-50 w-full max-w-lg rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.15)]"
+      style={{ zIndex: 999 }}
+    >
+      {/* Cabeçalho do acordeão */}
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#D5EDF4]">
+          <Clipboard className="size-6 text-[#01496A]" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-lg font-bold text-neutral-900">
+            Solicitação de atendimento online
+          </span>
+          <span className="text-sm text-neutral-600">
+            Entre em contato com o paciente e agende o atendimento
+          </span>
+        </span>
+        <ChevronDown
+          className={`size-5 shrink-0 text-neutral-500 transition-transform duration-300 ${
+            aberto ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {aberto && (
+        <div className="flex flex-col gap-4 px-5 pb-5">
+          {/* Disponibilidade e motivo */}
+          <div className="flex flex-col gap-3 rounded-xl bg-neutral-100 p-4">
+            {disponibilidade && (
+              <div>
+                <p className="text-sm font-medium text-neutral-900">
+                  Horário de disponibilidade
+                </p>
+                <p className="text-sm text-neutral-900">{formatarDisponibilidade(disponibilidade)}</p>
+              </div>
+            )}
+            {motivo && (
+              <div>
+                <p className="text-sm font-medium text-neutral-900">Motivo</p>
+                <p className="text-sm text-neutral-900">{motivo}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Data e horário */}
+          <div className="flex w-full flex-wrap items-center gap-4">
+            <div className="flex w-full min-w-[240px] flex-col gap-2 sm:w-[47%]">
+              <label htmlFor="data-atendimento" className="text-sm font-medium text-neutral-900">
+                Data do atendimento
+              </label>
+              <Input
+                id="data-atendimento"
+                type="date"
+                value={data}
+                onChange={(e) => setData(e.target.value)}
+                placeholder="dd/mm/aaaa"
+              />
+            </div>
+            <div className="flex w-full min-w-[240px] flex-col gap-2 sm:w-[47%]">
+              <label htmlFor="horario-atendimento" className="text-sm font-medium text-neutral-900">
+                Horário
+              </label>
+              <Input
+                id="horario-atendimento"
+                type="time"
+                value={horario}
+                onChange={(e) => setHorario(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Aviso */}
+          <div className="flex items-start gap-2 self-stretch rounded-lg bg-[#EDF4FF] p-3 text-[#01496A]">
+            <Info className="mt-0.5 size-5 shrink-0" />
+            <p className="text-sm leading-[21px] tracking-[0.5px]">
+              Será programada uma tarefa de Atendimento Online para você em seu painel de
+              atendimentos. O atendimento será adicionado a agenda no aplicativo do paciente.
+            </p>
+          </div>
+
+          {/* Observações */}
+          <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
+            <label htmlFor="observacoes" className="text-sm font-medium text-neutral-900">
+              Observações do atendimento (opcional)
+            </label>
+            <Textarea
+              id="observacoes"
+              rows={2}
+              maxLength={150}
+              value={observacoes}
+              onChange={(e) => setObservacoes(e.target.value)}
+              placeholder="Adicione observações do atendimento"
+            />
+          </div>
+
+          {/* Ações */}
+          <div className="mt-2 flex justify-end gap-4">
+            <Button variant="secondary" className="text-neutral-600" onClick={onPausar}>
+              Pausar
+            </Button>
+            <Button variant="destructive" onClick={onCancelar}>
+              Cancelar solicitação
+            </Button>
+            <Button
+              onClick={onFinalizar}
+              disabled={!canFinalizar}
+              className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
+            >
+              Finalizar
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
