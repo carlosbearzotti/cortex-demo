@@ -1,0 +1,139 @@
+'use client'
+
+import { ChevronDown, Clipboard, Info, Share } from 'lucide-react'
+import { useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Textarea } from '@/components/ui/textarea'
+
+interface WidgetAtendimentoOnlineProps {
+  motivo?: string
+  link?: string
+  onPausar?: () => void
+  onFinalizar?: () => void
+}
+
+export function WidgetAtendimentoOnline({
+  motivo,
+  link,
+  onPausar,
+  onFinalizar,
+}: WidgetAtendimentoOnlineProps) {
+  const [aberto, setAberto] = useState(false)
+  const [observacoes, setObservacoes] = useState('')
+  const [confirmacaoPausa, setConfirmacaoPausa] = useState(false)
+
+  return (
+    <div
+      className="fixed bottom-0 right-8 z-50 w-full max-w-lg rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.15)]"
+      style={{ zIndex: 999 }}
+    >
+      {/* Cabeçalho do acordeão */}
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#D5EDF4]">
+          <Clipboard className="size-6 text-[#01496A]" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-lg font-bold text-neutral-900">Atendimento online</span>
+          <span className="text-sm text-neutral-600">Acesse o link e realize o atendimento</span>
+        </span>
+        <ChevronDown
+          className={`size-5 shrink-0 text-neutral-500 transition-transform duration-300 ${
+            aberto ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {aberto && (
+        <div className="flex flex-col gap-4 px-5 pb-5">
+          {/* Motivo */}
+          <div className="flex flex-col gap-2 rounded-xl bg-neutral-100 p-4">
+            <p className="text-sm font-medium text-neutral-900">Motivo</p>
+            <p className="text-sm text-neutral-900">{motivo || 'Não informado'}</p>
+          </div>
+
+          {/* Aviso link externo */}
+          <div className="flex items-start gap-2 rounded-lg bg-[#EDF4FF] p-3 text-[#01496A]">
+            <Info className="mt-0.5 size-5 shrink-0" />
+            <p className="text-sm leading-[21px] tracking-[0.5px]">
+              Ao acessar o atendimento você será redirecionado para um link externo do Google Meet.
+            </p>
+          </div>
+
+          {/* Acessar link */}
+          <Button
+            variant="secondary"
+            className="flex h-11 w-full items-center justify-center gap-2"
+            disabled={!link}
+            onClick={() => {
+              if (link) window.open(link, '_blank')
+            }}
+          >
+            <Share className="size-4" />
+            Acessar sala virtual
+          </Button>
+
+          {/* Observações */}
+          <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
+            <label htmlFor="observacoes-online" className="text-sm font-medium text-neutral-900">
+              Observações do atendimento (opcional)
+            </label>
+            <Textarea
+              id="observacoes-online"
+              rows={2}
+              maxLength={150}
+              value={observacoes}
+              onChange={(e) => setObservacoes(e.target.value)}
+              placeholder="Adicione observações do atendimento"
+            />
+          </div>
+
+          {/* Aviso resumo IA */}
+          <div className="flex items-start gap-2 rounded-lg bg-[#EDF4FF] p-3 text-[#01496A]">
+            <Info className="mt-0.5 size-5 shrink-0" />
+            <p className="text-sm leading-[21px] tracking-[0.5px]">
+              Ao finalizar o atendimento, será realizado um resumo inteligente, com nossa IA, que
+              constará no histórico dos atendimentos.
+            </p>
+          </div>
+
+          {/* Ações */}
+          <div className="mt-2 flex justify-end gap-4">
+            <Button
+              variant="secondary"
+              className="text-neutral-600"
+              onClick={() => setConfirmacaoPausa(true)}
+            >
+              Pausar
+            </Button>
+            <Button
+              onClick={onFinalizar}
+              className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
+            >
+              Finalizar
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        aberto={confirmacaoPausa}
+        titulo="Pausar atendimento"
+        descricao="É possível retomar o atendimento pelo Painel de Atendimento na coluna Em atendimento. As edições realizadas até agora ficarão salvas temporariamente, mas serão efetivadas apenas quando finalizar o atendimento."
+        cancelarTexto="Cancelar"
+        confirmarTexto="Salvar"
+        onConfirmar={() => {
+          onPausar?.()
+          setConfirmacaoPausa(false)
+        }}
+        onFechar={() => setConfirmacaoPausa(false)}
+      />
+    </div>
+  )
+}

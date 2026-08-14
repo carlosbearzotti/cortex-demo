@@ -41,7 +41,7 @@ export function PainelAtendimentos() {
 
   const abrirTicket = (ticket: Ticket) => {
     setTicketAtual(ticket.id)
-    router.push('/agendamento')
+    router.push(ticket.type === 'ONLINE_CARE' ? '/atendimento-online' : '/agendamento')
   }
 
   return (
