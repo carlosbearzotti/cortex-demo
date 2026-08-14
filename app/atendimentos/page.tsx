@@ -10,15 +10,15 @@ const naoIniciado: Attendance[] = [
     id: '1',
     tag: 'Agendamento',
     tagVariant: 'green',
-    patient: 'Nome do Paciente',
-    datetime: '00/00/0000, 00:00',
+    patient: 'Maria Oliveira',
+    datetime: '14/08/2026, 09:00',
   },
   {
     id: '2',
     tag: 'Medição incomum',
     tagVariant: 'purple',
-    patient: 'Nome do Paciente',
-    datetime: '00/00/0000, 00:00',
+    patient: 'João Santos',
+    datetime: '14/08/2026, 10:30',
   },
 ]
 
@@ -27,8 +27,8 @@ const emAtendimento: Attendance[] = [
     id: '3',
     tag: 'Boas-vindas',
     tagVariant: 'blue',
-    patient: 'Nome do Paciente',
-    datetime: '00/00/0000, 00:00',
+    patient: 'Ana Pereira',
+    datetime: '14/08/2026, 08:00',
   },
 ]
 
@@ -37,8 +37,8 @@ const concluido: Attendance[] = [
     id: '4',
     tag: 'Ausência de reporte',
     tagVariant: 'orange',
-    patient: 'Nome do Paciente',
-    datetime: '00/00/0000, 00:00',
+    patient: 'Carlos Lima',
+    datetime: '13/08/2026, 15:00',
   },
 ]
 
