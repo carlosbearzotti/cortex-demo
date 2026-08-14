@@ -4,6 +4,7 @@ import { ChevronDown, Clipboard, Info } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -11,7 +12,7 @@ interface WidgetSolicitacaoProps {
   disponibilidade?: string
   motivo?: string
   onFinalizar?: () => void
-  onCancelar?: () => void
+  onCancelar?: (motivo?: string) => void
   onPausar?: () => void
 }
 
@@ -26,6 +27,8 @@ export function WidgetSolicitacao({
   const [data, setData] = useState('')
   const [horario, setHorario] = useState('')
   const [observacoes, setObservacoes] = useState('')
+  const [motivoCancelamento, setMotivoCancelamento] = useState('')
+  const [confirmacao, setConfirmacao] = useState<'pausar' | 'cancelar' | null>(null)
 
   const canFinalizar = Boolean(data && horario)
 
@@ -85,8 +88,8 @@ export function WidgetSolicitacao({
           </div>
 
           {/* Data e horário */}
-          <div className="flex w-full flex-wrap items-center gap-4">
-            <div className="flex w-full min-w-[240px] flex-col gap-2 sm:w-[47%]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
               <label htmlFor="data-atendimento" className="text-sm font-medium text-neutral-900">
                 Data do atendimento
               </label>
@@ -98,7 +101,7 @@ export function WidgetSolicitacao({
                 placeholder="dd/mm/aaaa"
               />
             </div>
-            <div className="flex w-full min-w-[240px] flex-col gap-2 sm:w-[47%]">
+            <div className="flex flex-col gap-2">
               <label htmlFor="horario-atendimento" className="text-sm font-medium text-neutral-900">
                 Horário
               </label>
@@ -127,7 +130,7 @@ export function WidgetSolicitacao({
             </label>
             <Textarea
               id="observacoes"
-              rows={2}
+              rows={3}
               maxLength={150}
               value={observacoes}
               onChange={(e) => setObservacoes(e.target.value)}
@@ -137,10 +140,14 @@ export function WidgetSolicitacao({
 
           {/* Ações */}
           <div className="mt-2 flex justify-end gap-4">
-            <Button variant="secondary" className="text-neutral-600" onClick={onPausar}>
+            <Button
+              variant="secondary"
+              className="text-neutral-600"
+              onClick={() => setConfirmacao('pausar')}
+            >
               Pausar
             </Button>
-            <Button variant="destructive" onClick={onCancelar}>
+            <Button variant="destructive" onClick={() => setConfirmacao('cancelar')}>
               Cancelar solicitação
             </Button>
             <Button
@@ -153,6 +160,46 @@ export function WidgetSolicitacao({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        aberto={confirmacao === 'pausar'}
+        titulo="Pausar atendimento"
+        descricao="É possível retomar o atendimento pelo Painel de Atendimento na coluna Em atendimento. As edições realizadas até agora ficarão salvas temporariamente, mas serão efetivadas apenas quando finalizar o atendimento."
+        cancelarTexto="Cancelar"
+        confirmarTexto="Salvar"
+        onConfirmar={() => {
+          onPausar?.()
+          setConfirmacao(null)
+        }}
+        onFechar={() => setConfirmacao(null)}
+      />
+
+      <ConfirmDialog
+        aberto={confirmacao === 'cancelar'}
+        titulo="Cancelar solicitação?"
+        descricao="Ao cancelar o paciente será notificado com o motivo do cancelamento e liberado para realizar uma nova solicitação."
+        cancelarTexto="Cancelar"
+        confirmarTexto="Cancelar solicitação"
+        destructive
+        confirmarDesabilitado={!motivoCancelamento.trim()}
+        onConfirmar={() => {
+          onCancelar?.(motivoCancelamento)
+          setConfirmacao(null)
+        }}
+        onFechar={() => setConfirmacao(null)}
+      >
+        <div className="mt-4 flex flex-col gap-2">
+          <label htmlFor="motivo-cancelamento" className="text-sm font-medium text-neutral-900">
+            Motivo do cancelamento
+          </label>
+          <Input
+            id="motivo-cancelamento"
+            value={motivoCancelamento}
+            onChange={(e) => setMotivoCancelamento(e.target.value)}
+            placeholder="Descreva o motivo do cancelamento"
+          />
+        </div>
+      </ConfirmDialog>
     </div>
   )
 }

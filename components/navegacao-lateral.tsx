@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarPlus, ClipboardList, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarPlus, ClipboardList } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -52,13 +52,16 @@ export function NavegacaoLateral() {
         aria-label={aberto ? 'Recolher menu' : 'Expandir menu'}
         className={cn(
           'mt-auto flex h-10 items-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100',
-          aberto ? 'w-full justify-start px-2' : 'w-full justify-center px-0',
+          aberto ? 'w-full justify-start gap-3 px-2' : 'w-full justify-center px-0',
         )}
       >
         {aberto ? (
-          <PanelLeftClose className="size-5 shrink-0" />
+          <>
+            <ArrowLeft className="size-5 shrink-0" />
+            <span className="text-sm font-medium">Esconder menu</span>
+          </>
         ) : (
-          <PanelLeftOpen className="size-5 shrink-0" />
+          <ArrowRight className="size-5 shrink-0" />
         )}
       </button>
     </aside>

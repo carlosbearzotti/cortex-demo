@@ -2,6 +2,7 @@
 
 import { LogOut, User } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { Breadcrumb } from '@/components/agendamento/breadcrumb'
@@ -9,6 +10,12 @@ import { InformacoesPaciente } from '@/components/agendamento/informacoes-pacien
 import { PlanoCuidadoTabs } from '@/components/agendamento/plano-cuidado-tabs'
 import { WidgetSolicitacao } from '@/components/agendamento/widget-solicitacao'
 import { NavegacaoLateral } from '@/components/navegacao-lateral'
+import {
+  addTicket,
+  getTicket,
+  getTicketAtual,
+  setTicketStatus,
+} from '@/lib/atendimentos-store'
 
 const PACIENTE_MOCK = {
   nome: 'Maria Oliveira Santos',
@@ -23,12 +30,39 @@ const PACIENTE_MOCK = {
 }
 
 const TICKET_MOCK = {
-  disponibilidade: 'Segunda a sexta, das 08h às 18h',
+  disponibilidade: 'Manhã, tarde',
   motivo: 'Solicitação de atendimento online realizada pelo paciente.',
 }
 
 export default function AgendamentoPage() {
+  const router = useRouter()
   const [usuario] = useState('maria.santos')
+
+  const pausarAtendimento = () => {
+    setTicketStatus(getTicketAtual(), 'IN_PROGRESS')
+    router.push('/atendimentos')
+  }
+
+  const cancelarAtendimento = () => {
+    setTicketStatus(getTicketAtual(), 'CANCELLED')
+    router.push('/atendimentos')
+  }
+
+  const finalizarAtendimento = () => {
+    const atual = getTicket(getTicketAtual())
+    if (!atual) return
+    setTicketStatus(atual.id, 'FINISHED')
+    addTicket({
+      id: `online-care-${Date.now()}`,
+      patientId: atual.patientId,
+      patient: atual.patient,
+      type: 'ONLINE_CARE',
+      status: 'TODO',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+    router.push('/atendimentos')
+  }
 
   return (
     <main className="flex min-h-screen bg-neutral-100">
@@ -74,6 +108,9 @@ export default function AgendamentoPage() {
       <WidgetSolicitacao
         disponibilidade={TICKET_MOCK.disponibilidade}
         motivo={TICKET_MOCK.motivo}
+        onPausar={pausarAtendimento}
+        onCancelar={cancelarAtendimento}
+        onFinalizar={finalizarAtendimento}
       />
       </div>
     </main>
