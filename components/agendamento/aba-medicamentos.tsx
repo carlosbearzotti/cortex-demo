@@ -1,25 +1,27 @@
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { SecaoTitulo } from '@/components/agendamento/secao-titulo'
 import { TabelaSimples } from '@/components/agendamento/tabela-simples'
+import { ModalAdicionarItem } from '@/components/agendamento/modal-adicionar-item'
+import {
+  adicionarMedicamento,
+  removerMedicamento,
+  useProntuario,
+} from '@/lib/prontuario-store'
 
-const MEDICAMENTOS = [
-  {
-    nome: 'Losartana',
-    apelido: 'Pressão',
-    posologia: '50 mg comprimido, Diariamente, às 08:00, Início: 01/08/2026 até 31/12/2026',
-    recomendacao: 'Após a refeição',
-  },
-  {
-    nome: 'Metformina',
-    apelido: 'Diabetes',
-    posologia: '500 mg comprimido, Diariamente, às 07:00 e 19:00, Início: 15/07/2026',
-    recomendacao: 'Durante a refeição',
-  },
+const CAMPOS = [
+  { nome: 'nome', rotulo: 'Nome comercial' },
+  { nome: 'apelido', rotulo: 'Apelido' },
+  { nome: 'posologia', rotulo: 'Posologia' },
+  { nome: 'recomendacao', rotulo: 'Recomendação' },
 ]
 
-export function AbaMedicamentos() {
+export function AbaMedicamentos({ editavel = false }: { editavel?: boolean }) {
+  const { medicamentos } = useProntuario()
+  const [modalAberto, setModalAberto] = useState(false)
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -27,7 +29,13 @@ export function AbaMedicamentos() {
           titulo="Medicamentos e posologia"
           descricao="Quais medicamentos o paciente faz uso?"
         />
-        <Button variant="secondary" size="sm" className="text-neutral-600">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="text-neutral-600"
+          disabled={!editavel}
+          onClick={() => setModalAberto(true)}
+        >
           <Plus className="size-4" />
           Adicionar medicamento
         </Button>
@@ -38,13 +46,42 @@ export function AbaMedicamentos() {
           { cabecalho: 'Apelido' },
           { cabecalho: 'Posologia' },
           { cabecalho: 'Recomendação' },
+          ...(editavel ? [{ cabecalho: '' }] : []),
         ]}
-        linhas={MEDICAMENTOS.map((medicamento) => [
+        linhas={medicamentos.map((medicamento) => [
           medicamento.nome,
           medicamento.apelido,
           medicamento.posologia,
           medicamento.recomendacao,
+          ...(editavel
+            ? [
+                <button
+                  key="remover"
+                  type="button"
+                  aria-label={`Remover ${medicamento.nome}`}
+                  onClick={() => removerMedicamento(medicamento.id)}
+                  className="flex size-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                >
+                  <Trash2 className="size-4" />
+                </button>,
+              ]
+            : []),
         ])}
+      />
+      <ModalAdicionarItem
+        aberto={modalAberto}
+        titulo="Adicionar medicamento"
+        descricao="Preencha os dados do novo medicamento."
+        campos={CAMPOS}
+        onConfirmar={(valores) =>
+          adicionarMedicamento({
+            nome: valores.nome,
+            apelido: valores.apelido,
+            posologia: valores.posologia,
+            recomendacao: valores.recomendacao,
+          })
+        }
+        onFechar={() => setModalAberto(false)}
       />
     </div>
   )

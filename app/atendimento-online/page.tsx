@@ -1,16 +1,15 @@
 'use client'
 
-import { LogOut, User } from 'lucide-react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 
 import { Breadcrumb } from '@/components/agendamento/breadcrumb'
+import { CabecalhoProntuario } from '@/components/agendamento/cabecalho-prontuario'
 import { InformacoesPaciente } from '@/components/agendamento/informacoes-paciente'
 import { PlanoCuidadoTabs } from '@/components/agendamento/plano-cuidado-tabs'
 import { WidgetAtendimentoOnline } from '@/components/agendamento/widget-atendimento-online'
-import { NavegacaoLateral } from '@/components/navegacao-lateral'
-import { getTicketAtual, setTicketStatus } from '@/lib/atendimentos-store'
+import { AppShell } from '@/components/app-shell'
+import { getTicket, getTicketAtual, setTicketStatus } from '@/lib/atendimentos-store'
+import { finalizarSessao } from '@/lib/prontuario-store'
 
 const PACIENTE_MOCK = {
   nome: 'Maria Oliveira Santos',
@@ -31,71 +30,44 @@ const TICKET_MOCK = {
 
 export default function AtendimentoOnlinePage() {
   const router = useRouter()
-  const [usuario] = useState('maria.santos')
 
   const pausarAtendimento = () => {
     setTicketStatus(getTicketAtual(), 'IN_PROGRESS')
     router.push('/atendimentos')
   }
 
-  const finalizarAtendimento = () => {
+  const finalizarAtendimento = (observacoes?: string) => {
+    finalizarSessao(observacoes ?? '')
     setTicketStatus(getTicketAtual(), 'FINISHED')
     router.push('/atendimentos')
   }
 
+  const ticket = getTicket(getTicketAtual())
+  const editavel = ticket ? ticket.status !== 'FINISHED' : true
+
   return (
-    <main className="flex min-h-screen bg-neutral-100">
-      <NavegacaoLateral />
+    <AppShell>
+      <Breadcrumb
+        items={[
+          { label: 'Painel de atendimento', href: '/atendimentos' },
+          { label: 'Prontuário Digital' },
+        ]}
+      />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-      {/* Topbar */}
-      <header className="flex h-14 items-center justify-between border-b border-border bg-white px-6">
-        <div className="flex items-center gap-3">
-          <img src="/cpqd-logo.png" alt="CPQD" className="h-9 w-auto" />
-          <span className="hidden text-sm font-semibold text-neutral-900 sm:inline">
-            Saúde Mental em foco
-          </span>
-        </div>
+      <CabecalhoProntuario />
 
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 text-sm text-neutral-700">
-            <User className="size-4 text-neutral-500" />
-            {usuario}
-          </span>
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-neutral-600 transition-colors hover:bg-muted hover:text-neutral-900"
-          >
-            <LogOut className="size-4" />
-            Sair
-          </Link>
-        </div>
-      </header>
+      <InformacoesPaciente {...PACIENTE_MOCK} status="Atendimento Online" />
 
-      {/* Conteúdo */}
-      <div className="flex flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-        <Breadcrumb
-          items={[
-            { label: 'Painel de atendimento', href: '/atendimentos' },
-            { label: 'Atendimento Online' },
-          ]}
-        />
+      <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <PlanoCuidadoTabs editavel={editavel} />
+      </section>
 
-        <InformacoesPaciente {...PACIENTE_MOCK} status="Atendimento Online" />
-
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <PlanoCuidadoTabs />
-        </section>
-      </div>
-
-      {/* Widget fixo */}
       <WidgetAtendimentoOnline
         motivo={TICKET_MOCK.motivo}
         link={TICKET_MOCK.link}
         onPausar={pausarAtendimento}
         onFinalizar={finalizarAtendimento}
       />
-      </div>
-    </main>
+    </AppShell>
   )
 }

@@ -4,13 +4,16 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
 import { getTickets, setTicketAtual, subscribe } from '@/lib/atendimentos-store'
+import { iniciarSessao } from '@/lib/prontuario-store'
 import { PesquisaPaciente } from './pesquisa-paciente'
 import { StatusColuna } from './status-coluna'
 import { Ticket } from './ticket-card'
+import { VerificacaoProfissional } from './verificacao-profissional'
 
 export function PainelAtendimentos() {
   const router = useRouter()
   const [termoBusca, setTermoBusca] = useState('')
+  const [ticketEmVerificacao, setTicketEmVerificacao] = useState<Ticket | null>(null)
   const dados = useSyncExternalStore(subscribe, getTickets, getTickets)
 
   const filtrados = useMemo(() => {
@@ -30,7 +33,7 @@ export function PainelAtendimentos() {
     if (coluna === 'Não iniciado') return 'Iniciar'
     if (coluna === 'Em atendimento') return 'Continuar'
     if (coluna === 'Concluído') {
-      return ['ROUTINE_CALL', 'ABSENCE_OF_REPORT', 'UNUSUAL_MEASUREMENT'].includes(
+      return ['ROUTINE_CALL', 'ABSENCE_OF_REPORT', 'UNUSUAL_MEASUREMENT', 'ONLINE_CARE'].includes(
         ticket.type,
       )
         ? 'Visualizar'
@@ -40,7 +43,16 @@ export function PainelAtendimentos() {
   }
 
   const abrirTicket = (ticket: Ticket) => {
+    if (ticket.status === 'TODO' || ticket.status === 'IN_PROGRESS') {
+      setTicketEmVerificacao(ticket)
+      return
+    }
+    entrarNoTicket(ticket)
+  }
+
+  const entrarNoTicket = (ticket: Ticket) => {
     setTicketAtual(ticket.id)
+    iniciarSessao(ticket.patientId, ticket.id)
     router.push(ticket.type === 'ONLINE_CARE' ? '/atendimento-online' : '/agendamento')
   }
 
@@ -71,6 +83,16 @@ export function PainelAtendimentos() {
           onAcao={abrirTicket}
         />
       </div>
+
+      <VerificacaoProfissional
+        aberto={ticketEmVerificacao !== null}
+        nomePaciente={ticketEmVerificacao?.patient ?? ''}
+        onConfirmar={() => {
+          if (ticketEmVerificacao) entrarNoTicket(ticketEmVerificacao)
+          setTicketEmVerificacao(null)
+        }}
+        onFechar={() => setTicketEmVerificacao(null)}
+      />
     </div>
   )
 }

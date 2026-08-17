@@ -55,7 +55,17 @@ function gerarTickets(): Ticket[] {
     }
   })
 
-  return [ticketAgendamento, ...demais]
+  const ticketFernanda: Ticket = {
+    id: 'ticket-fernanda-2',
+    patientId: 'paciente-5',
+    patient: 'Fernanda Rocha',
+    type: 'ONLINE_CARE',
+    status: 'TODO',
+    createdAt: agendarAtras(1, 3),
+    updatedAt: agendarAtras(1, 2),
+  }
+
+  return [ticketAgendamento, ...demais, ticketFernanda]
 }
 
 let tickets: Ticket[] = gerarTickets()

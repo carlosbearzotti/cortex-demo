@@ -11,7 +11,7 @@ interface WidgetAtendimentoOnlineProps {
   motivo?: string
   link?: string
   onPausar?: () => void
-  onFinalizar?: () => void
+  onFinalizar?: (observacoes: string) => void
 }
 
 export function WidgetAtendimentoOnline({
@@ -82,7 +82,7 @@ export function WidgetAtendimentoOnline({
           {/* Observações */}
           <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
             <label htmlFor="observacoes-online" className="text-sm font-medium text-neutral-900">
-              Observações do atendimento (opcional)
+              Resumo do atendimento (opcional)
             </label>
             <Textarea
               id="observacoes-online"
@@ -113,7 +113,7 @@ export function WidgetAtendimentoOnline({
               Pausar
             </Button>
             <Button
-              onClick={onFinalizar}
+              onClick={() => onFinalizar?.(observacoes)}
               className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
             >
               Finalizar

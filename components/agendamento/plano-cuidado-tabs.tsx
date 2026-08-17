@@ -9,6 +9,7 @@ import { AbaQuestionario } from '@/components/agendamento/aba-questionario'
 import { AbaSaude } from '@/components/agendamento/aba-saude'
 import { AbaTarefas } from '@/components/agendamento/aba-tarefas'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs'
+import { getAbasAlteradas, useProntuario } from '@/lib/prontuario-store'
 
 const ABAS = [
   { valor: 'Geral', Conteudo: AbaGeral },
@@ -22,11 +23,13 @@ const ABAS = [
 ]
 
 interface PlanoCuidadoTabsProps {
-  abasAlteradas?: string[]
+  editavel?: boolean
 }
 
-export function PlanoCuidadoTabs({ abasAlteradas = [] }: PlanoCuidadoTabsProps) {
+export function PlanoCuidadoTabs({ editavel = false }: PlanoCuidadoTabsProps) {
   const [activeTab, setActiveTab] = useState(ABAS[0].valor)
+  useProntuario()
+  const abasAlteradas = getAbasAlteradas()
 
   return (
     <Tabs value={activeTab} onValueChange={(value) => setActiveTab(String(value))}>
@@ -43,7 +46,7 @@ export function PlanoCuidadoTabs({ abasAlteradas = [] }: PlanoCuidadoTabsProps) 
 
       {ABAS.map((aba) => (
         <TabsPanel key={aba.valor} value={aba.valor}>
-          <aba.Conteudo />
+          <aba.Conteudo editavel={editavel} />
         </TabsPanel>
       ))}
     </Tabs>

@@ -11,6 +11,7 @@ import {
   RadioSimNao,
   SeletorValor,
 } from '@/components/agendamento/form-campos'
+import { getValor, setValor, useProntuario } from '@/lib/prontuario-store'
 
 const PARAMETROS_AUTOMATICOS = [
   'Frequência cardíaca',
@@ -19,17 +20,25 @@ const PARAMETROS_AUTOMATICOS = [
   'Quantidade de passos',
 ]
 
+const OPCOES_MODELO = ['Galaxy Fit 3', 'Mi Band 8', 'Apple Watch', 'Outro']
+const OPCOES_FREQUENCIA = ['Diariamente', 'Diária', 'Semanalmente', 'Mensalmente']
+
 interface SecaoParametroProps {
   titulo: string
   ativo: boolean
+  editavel: boolean
+  onToggle: (ativo: boolean) => void
   children: ReactNode
 }
 
-function SecaoParametro({ titulo, ativo, children }: SecaoParametroProps) {
+function SecaoParametro({ titulo, ativo, editavel, onToggle, children }: SecaoParametroProps) {
   return (
     <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
-      <div className="flex items-center gap-3 px-4 py-3">
-        <CheckBox ativo={ativo} />
+      <div
+        className="flex items-center gap-3 px-4 py-3"
+        onClick={editavel ? () => onToggle(!ativo) : undefined}
+      >
+        <CheckBox ativo={ativo} editavel={editavel} onChange={onToggle} />
         <span className="text-sm font-medium text-neutral-900">{titulo}</span>
       </div>
       {ativo && (
@@ -41,35 +50,74 @@ function SecaoParametro({ titulo, ativo, children }: SecaoParametroProps) {
   )
 }
 
-function FrequenciaMedida({ frequencia, horarios }: { frequencia: string; horarios: string[] }) {
+function FrequenciaMedida({
+  frequenciaCampo,
+  horariosCampo,
+  editavel,
+}: {
+  frequenciaCampo: string
+  horariosCampo: string
+  editavel: boolean
+}) {
+  const horarios = getValor(horariosCampo)
+    ? getValor(horariosCampo)
+        .split(',')
+        .map((h) => h.trim())
+        .filter(Boolean)
+    : []
+
   return (
     <div className="flex flex-wrap items-end gap-6">
-      <SeletorValor label="Frequência de medida" valor={frequencia} />
-      <CampoHorarios horarios={horarios} />
+      <SeletorValor
+        label="Frequência de medida"
+        valor={getValor(frequenciaCampo)}
+        editavel={editavel}
+        opcoes={OPCOES_FREQUENCIA}
+        onChange={(v) => setValor(frequenciaCampo, v)}
+      />
+      <CampoHorarios
+        horarios={horarios}
+        editavel={editavel}
+        onChange={(novos) => setValor(horariosCampo, novos.join(','))}
+      />
     </div>
   )
 }
 
 function ColunaPressao({
   nome,
+  alarmeCampo,
   alarmeLabel,
-  alarmeValor,
+  desejavelCampo,
   desejavelLabel,
-  desejavelValor,
+  editavel,
 }: {
   nome: string
+  alarmeCampo: string
   alarmeLabel: string
-  alarmeValor: string
+  desejavelCampo: string
   desejavelLabel: string
-  desejavelValor: string
+  editavel: boolean
 }) {
   return (
     <div className="flex flex-col gap-2">
       <span className="text-base font-bold text-neutral-900">{nome}</span>
       <span className="text-sm font-semibold text-[#333]">Valor de alarme</span>
-      <CampoValor label={alarmeLabel} valor={alarmeValor} sufixo="mmHg" />
+      <CampoValor
+        label={alarmeLabel}
+        valor={getValor(alarmeCampo)}
+        sufixo="mmHg"
+        editavel={editavel}
+        onChange={(v) => setValor(alarmeCampo, v)}
+      />
       <span className="mt-2 text-sm font-semibold text-[#333]">Valor desejável</span>
-      <CampoValor label={desejavelLabel} valor={desejavelValor} sufixo="mmHg" />
+      <CampoValor
+        label={desejavelLabel}
+        valor={getValor(desejavelCampo)}
+        sufixo="mmHg"
+        editavel={editavel}
+        onChange={(v) => setValor(desejavelCampo, v)}
+      />
     </div>
   )
 }
@@ -77,20 +125,31 @@ function ColunaPressao({
 function FaixaComDoisValores({
   valores,
   sufixo,
+  editavel,
 }: {
-  valores: { rotulo: string; valor: string }[]
+  valores: { rotulo: string; campo: string }[]
   sufixo: string
+  editavel: boolean
 }) {
   return (
     <div className="flex flex-wrap gap-6">
       {valores.map((valor) => (
-        <CampoValor key={valor.rotulo} label={valor.rotulo} valor={valor.valor} sufixo={sufixo} />
+        <CampoValor
+          key={valor.campo}
+          label={valor.rotulo}
+          valor={getValor(valor.campo)}
+          sufixo={sufixo}
+          editavel={editavel}
+          onChange={(v) => setValor(valor.campo, v)}
+        />
       ))}
     </div>
   )
 }
 
-export function AbaMonitoramento() {
+export function AbaMonitoramento({ editavel = false }: { editavel?: boolean }) {
+  useProntuario()
+
   return (
     <div className="flex flex-col gap-6">
       <SecaoTitulo
@@ -100,8 +159,19 @@ export function AbaMonitoramento() {
       />
 
       <div className="flex flex-wrap items-start gap-8">
-        <SeletorValor label="Modelo da pulseira" valor="Galaxy Fit 3" />
-        <RadioSimNao label="Dispositivo wearable ativo?" valor="Sim" />
+        <SeletorValor
+          label="Modelo da pulseira"
+          valor={getValor('m_modelo_pulseira')}
+          editavel={editavel}
+          opcoes={OPCOES_MODELO}
+          onChange={(v) => setValor('m_modelo_pulseira', v)}
+        />
+        <RadioSimNao
+          label="Dispositivo wearable ativo?"
+          valor={getValor('m_wearable_ativo') === 'Sim' ? 'Sim' : 'Não'}
+          editavel={editavel}
+          onChange={(v) => setValor('m_wearable_ativo', v)}
+        />
         <Button variant="secondary" size="sm" className="mt-6 text-neutral-600">
           Histórico de medições
           <Plus className="size-4" />
@@ -121,101 +191,169 @@ export function AbaMonitoramento() {
       </div>
 
       <div className="flex flex-col gap-4">
-        <SecaoParametro titulo="Pressão arterial" ativo>
+        <SecaoParametro
+          titulo="Pressão arterial"
+          ativo={getValor('m_pa_ativo') === 'Sim'}
+          editavel={editavel}
+          onToggle={(v) => setValor('m_pa_ativo', v ? 'Sim' : 'Não')}
+        >
           <div className="grid gap-6 sm:grid-cols-2">
             <ColunaPressao
               nome="Sistólica"
+              alarmeCampo="m_pa_sis_alarme"
               alarmeLabel="Maior ou igual"
-              alarmeValor="140"
+              desejavelCampo="m_pa_sis_desejavel"
               desejavelLabel="Menor ou igual"
-              desejavelValor="120"
+              editavel={editavel}
             />
             <ColunaPressao
               nome="Diastólica"
+              alarmeCampo="m_pa_dia_alarme"
               alarmeLabel="Maior que"
-              alarmeValor="90"
+              desejavelCampo="m_pa_dia_desejavel"
               desejavelLabel="Menor ou igual"
-              desejavelValor="80"
+              editavel={editavel}
             />
           </div>
-          <FrequenciaMedida frequencia="Diariamente" horarios={['08:00', '20:00']} />
+          <FrequenciaMedida
+            frequenciaCampo="m_pa_frequencia"
+            horariosCampo="m_pa_horarios"
+            editavel={editavel}
+          />
         </SecaoParametro>
 
-        <SecaoParametro titulo="Glicemia" ativo>
+        <SecaoParametro
+          titulo="Glicemia"
+          ativo={getValor('m_glice_ativo') === 'Sim'}
+          editavel={editavel}
+          onToggle={(v) => setValor('m_glice_ativo', v ? 'Sim' : 'Não')}
+        >
           <div className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[#333]">Valor de alarme</span>
             <FaixaComDoisValores
               sufixo="mg/dl"
+              editavel={editavel}
               valores={[
-                { rotulo: 'Menor que', valor: '70' },
-                { rotulo: 'Maior que', valor: '180' },
+                { rotulo: 'Menor que', campo: 'm_glice_menor_alarme' },
+                { rotulo: 'Maior que', campo: 'm_glice_maior_alarme' },
               ]}
             />
             <span className="mt-2 text-sm font-semibold text-[#333]">Valor desejável</span>
             <FaixaComDoisValores
               sufixo="mg/dl"
+              editavel={editavel}
               valores={[
-                { rotulo: 'Entre', valor: '70' },
-                { rotulo: 'e', valor: '130' },
+                { rotulo: 'Entre', campo: 'm_glice_entre' },
+                { rotulo: 'e', campo: 'm_glice_e' },
               ]}
             />
           </div>
-          <FrequenciaMedida frequencia="Diariamente" horarios={['07:00', '12:00', '19:00']} />
+          <FrequenciaMedida
+            frequenciaCampo="m_glice_frequencia"
+            horariosCampo="m_glice_horarios"
+            editavel={editavel}
+          />
         </SecaoParametro>
 
-        <SecaoParametro titulo="Frequência cardíaca" ativo>
+        <SecaoParametro
+          titulo="Frequência cardíaca"
+          ativo={getValor('m_fc_ativo') === 'Sim'}
+          editavel={editavel}
+          onToggle={(v) => setValor('m_fc_ativo', v ? 'Sim' : 'Não')}
+        >
           <div className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[#333]">Valor de alarme</span>
             <FaixaComDoisValores
               sufixo="bpm"
+              editavel={editavel}
               valores={[
-                { rotulo: 'Menor que', valor: '50' },
-                { rotulo: 'Maior que', valor: '120' },
+                { rotulo: 'Menor que', campo: 'm_fc_menor' },
+                { rotulo: 'Maior que', campo: 'm_fc_maior' },
               ]}
             />
             <span className="mt-2 text-sm font-semibold text-[#333]">Valor desejável</span>
             <FaixaComDoisValores
               sufixo="bpm"
+              editavel={editavel}
               valores={[
-                { rotulo: 'Entre', valor: '60' },
-                { rotulo: 'e', valor: '100' },
+                { rotulo: 'Entre', campo: 'm_fc_entre' },
+                { rotulo: 'e', campo: 'm_fc_e' },
               ]}
             />
           </div>
-          <FrequenciaMedida frequencia="Diariamente" horarios={['08:00']} />
+          <FrequenciaMedida
+            frequenciaCampo="m_fc_frequencia"
+            horariosCampo="m_fc_horarios"
+            editavel={editavel}
+          />
         </SecaoParametro>
 
-        <SecaoParametro titulo="Oximetria" ativo>
+        <SecaoParametro
+          titulo="Oximetria"
+          ativo={getValor('m_oxi_ativo') === 'Sim'}
+          editavel={editavel}
+          onToggle={(v) => setValor('m_oxi_ativo', v ? 'Sim' : 'Não')}
+        >
           <div className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[#333]">Valor de alarme</span>
-            <FaixaComDoisValores sufixo="%" valores={[{ rotulo: 'Menor que', valor: '90' }]} />
+            <FaixaComDoisValores
+              sufixo="%"
+              editavel={editavel}
+              valores={[{ rotulo: 'Menor que', campo: 'm_oxi_menor' }]}
+            />
             <span className="mt-2 text-sm font-semibold text-[#333]">Valor desejável</span>
             <FaixaComDoisValores
               sufixo="%"
-              valores={[{ rotulo: 'Maior ou igual', valor: '95' }]}
+              editavel={editavel}
+              valores={[{ rotulo: 'Maior ou igual', campo: 'm_oxi_maior' }]}
             />
           </div>
-          <FrequenciaMedida frequencia="Diariamente" horarios={['08:00']} />
+          <FrequenciaMedida
+            frequenciaCampo="m_oxi_frequencia"
+            horariosCampo="m_oxi_horarios"
+            editavel={editavel}
+          />
         </SecaoParametro>
 
-        <SecaoParametro titulo="Temperatura corporal" ativo={false}>
+        <SecaoParametro
+          titulo="Temperatura corporal"
+          ativo={getValor('m_temp_ativo') === 'Sim'}
+          editavel={editavel}
+          onToggle={(v) => setValor('m_temp_ativo', v ? 'Sim' : 'Não')}
+        >
           <div className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[#333]">Valor de alarme</span>
             <FaixaComDoisValores
               sufixo="°C"
-              valores={[{ rotulo: 'Maior ou igual', valor: '37,8' }]}
+              editavel={editavel}
+              valores={[{ rotulo: 'Maior ou igual', campo: 'm_temp_maior' }]}
             />
             <span className="mt-2 text-sm font-semibold text-[#333]">Valor desejável</span>
             <FaixaComDoisValores
               sufixo="°C"
-              valores={[{ rotulo: 'Menor ou igual', valor: '36,8' }]}
+              editavel={editavel}
+              valores={[{ rotulo: 'Menor ou igual', campo: 'm_temp_menor' }]}
             />
           </div>
-          <FrequenciaMedida frequencia="Diariamente" horarios={['08:00']} />
+          <FrequenciaMedida
+            frequenciaCampo="m_temp_frequencia"
+            horariosCampo="m_temp_horarios"
+            editavel={editavel}
+          />
         </SecaoParametro>
 
-        <OpcaoCheck label="Qualidade do sono" ativo />
-        <OpcaoCheck label="Quantidade de passos" ativo />
+        <OpcaoCheck
+          label="Qualidade do sono"
+          ativo={getValor('m_qualidade_sono') === 'Sim'}
+          editavel={editavel}
+          onChange={(v) => setValor('m_qualidade_sono', v ? 'Sim' : 'Não')}
+        />
+        <OpcaoCheck
+          label="Quantidade de passos"
+          ativo={getValor('m_quantidade_passos') === 'Sim'}
+          editavel={editavel}
+          onChange={(v) => setValor('m_quantidade_passos', v ? 'Sim' : 'Não')}
+        />
       </div>
     </div>
   )

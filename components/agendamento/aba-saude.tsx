@@ -1,3 +1,4 @@
+import { alternarCondicao, getListaValores, useProntuario } from '@/lib/prontuario-store'
 import { cn } from '@/lib/utils'
 
 const CONDICOES = [
@@ -34,9 +35,10 @@ const CONDICOES = [
   'Outros',
 ]
 
-const SELECIONADAS = ['Hipertensão arterial', 'Ansiedade', 'Dislipidemia (colesterol alto)']
+export function AbaSaude({ editavel = false }: { editavel?: boolean }) {
+  useProntuario()
+  const selecionadas = getListaValores('s_condicoes')
 
-export function AbaSaude() {
   return (
     <div className="flex flex-col gap-4">
       <p className="pl-8 text-sm text-neutral-700">
@@ -44,19 +46,22 @@ export function AbaSaude() {
       </p>
       <div className="flex flex-wrap gap-2 pl-8">
         {CONDICOES.map((condicao) => {
-          const selecionada = SELECIONADAS.includes(condicao)
+          const selecionada = selecionadas.includes(condicao)
           return (
-            <span
+            <button
               key={condicao}
+              type="button"
+              disabled={!editavel}
+              onClick={() => alternarCondicao(condicao)}
               className={cn(
-                'cursor-pointer rounded-full border px-5 py-2 text-sm transition-colors',
+                'cursor-pointer rounded-full border px-5 py-2 text-sm transition-colors disabled:cursor-default',
                 selecionada
                   ? 'border-transparent bg-[#0066CC] font-medium text-white'
                   : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50',
               )}
             >
               {condicao}
-            </span>
+            </button>
           )
         })}
       </div>
