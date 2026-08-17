@@ -47,6 +47,21 @@ interface CampoMeta {
   rotulo: string
 }
 
+export const CORES_ABAS: Record<string, { bg: string; texto: string }> = {
+  'Questionário': { bg: '#EDF4FF', texto: '#01496A' },
+  'Saúde': { bg: '#E0F2F1', texto: '#00897B' },
+  'Monitoramento': { bg: '#EFE7F8', texto: '#4007A5' },
+  'Atendimentos periódicos': { bg: '#FFF1DD', texto: '#672409' },
+  'Medicamentos': { bg: '#F1F9E7', texto: '#1D6F00' },
+  'Tarefas não farmacológicas': { bg: '#FCE7F3', texto: '#9D174D' },
+  'Profissionais': { bg: '#E0F2FE', texto: '#075985' },
+  'Geral': { bg: '#F3F4F6', texto: '#374151' },
+}
+
+export function corDaAba(aba: string) {
+  return CORES_ABAS[aba] ?? { bg: '#EDF4FF', texto: '#01496A' }
+}
+
 const CAMPOS_META: Record<string, CampoMeta> = {
   q_circ_abdominal: { aba: 'Questionário', rotulo: 'Circunferência abdominal' },
   q_pa_sistolica: { aba: 'Questionário', rotulo: 'Pressão arterial - Sistólica' },

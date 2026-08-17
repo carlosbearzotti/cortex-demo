@@ -5,7 +5,6 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { TabelaSimples } from '@/components/agendamento/tabela-simples'
 import { ResumoAlteracoesModal } from '@/components/agendamento/resumo-alteracoes-modal'
 import { getValor, setValor, useProntuario } from '@/lib/prontuario-store'
 
@@ -52,7 +51,7 @@ export function AbaGeral({ editavel = false }: { editavel?: boolean }) {
 
   const resumoSelecionado = resumos.find((resumo) => resumo.id === resumoDetalhe)
 
-  const ocorrenciasAtendimento = [...resumos].reverse().map((resumo) => ({
+  const ocorrenciasAtendimento: Ocorrencia[] = [...resumos].reverse().map((resumo) => ({
     id: resumo.id,
     tipo: 'Atendimento Online',
     descricao: resumo.observacoes || '—',
@@ -60,30 +59,7 @@ export function AbaGeral({ editavel = false }: { editavel?: boolean }) {
     cor: COR_ATENDIMENTO,
   }))
 
-  const linhas = [...ocorrenciasAtendimento, ...OCORRENCIAS].map((ocorrencia) => [
-    <span
-      key="tipo"
-      className="inline-flex h-6 items-center rounded px-3 text-sm font-medium"
-      style={{ backgroundColor: ocorrencia.cor.bg, color: ocorrencia.cor.texto }}
-    >
-      {ocorrencia.tipo}
-    </span>,
-    ocorrencia.descricao,
-    ocorrencia.data,
-    'id' in ocorrencia && ocorrencia.id ? (
-      <Button
-        key="detalhes"
-        variant="secondary"
-        size="sm"
-        className="text-neutral-600"
-        onClick={() => setResumoDetalhe(ocorrencia.id!)}
-      >
-        Detalhes
-      </Button>
-    ) : (
-      <span key="detalhes" />
-    ),
-  ])
+  const ocorrencias = [...ocorrenciasAtendimento, ...OCORRENCIAS]
 
   return (
     <div className="flex flex-col gap-8">
@@ -111,20 +87,49 @@ export function AbaGeral({ editavel = false }: { editavel?: boolean }) {
 
       <div className="flex flex-col gap-4">
         <h3 className="text-lg font-bold text-neutral-700">Últimas ocorrências</h3>
-        <TabelaSimples
-          colunas={[
-            { cabecalho: 'Tipo' },
-            { cabecalho: 'Descrição' },
-            { cabecalho: 'Data' },
-            { cabecalho: 'Ações' },
-          ]}
-          linhas={linhas}
-        />
+        <div className="relative flex flex-col gap-4 pl-6">
+          {ocorrencias.map((ocorrencia, index) => (
+            <div key={ocorrencia.id ?? `${ocorrencia.tipo}-${index}`} className="relative">
+              <span
+                className="absolute -left-6 top-3 size-3 rounded-full border-2"
+                style={{ backgroundColor: ocorrencia.cor.bg, borderColor: ocorrencia.cor.texto }}
+              />
+              {index !== ocorrencias.length - 1 && (
+                <span className="absolute -left-[7px] top-8 bottom-[-16px] w-px bg-neutral-200" />
+              )}
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+                <div className="flex min-w-0 flex-col gap-2">
+                  <span
+                    className="inline-flex h-6 w-fit items-center rounded px-3 text-sm font-medium"
+                    style={{ backgroundColor: ocorrencia.cor.bg, color: ocorrencia.cor.texto }}
+                  >
+                    {ocorrencia.tipo}
+                  </span>
+                  <p className="text-sm text-neutral-600">{ocorrencia.descricao}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <span className="text-xs text-neutral-400">{ocorrencia.data}</span>
+                  {ocorrencia.id ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="text-neutral-600"
+                      onClick={() => setResumoDetalhe(ocorrencia.id!)}
+                    >
+                      Detalhes
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <ResumoAlteracoesModal
         aberto={resumoSelecionado !== undefined}
-        titulo="Resumo do atendimento"
+        tipo={resumoSelecionado?.tipo ?? 'Atendimento Online'}
+        data={resumoSelecionado?.data ?? ''}
         alteracoes={resumoSelecionado?.alteracoes ?? []}
         resumo={resumoSelecionado?.observacoes}
         onFechar={() => setResumoDetalhe(null)}
