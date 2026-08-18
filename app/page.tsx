@@ -5,7 +5,7 @@ export default function Page() {
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-4">
       {/* Background image (já contém o overlay em gradiente verde) */}
       <img
-        src="/background-alongamento.png"
+        src="/background-alongamento.svg"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 size-full object-cover"

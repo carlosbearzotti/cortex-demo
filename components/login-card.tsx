@@ -1,57 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Plus } from "lucide-react";
-
-function mockRng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function MockQrCode() {
-  const size = 25;
-  const random = mockRng(20250814);
-  const cells: { x: number; y: number }[] = [];
-
-  const isInFinder = (x: number, y: number) => {
-    const inFinder = (fx: number, fy: number) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7;
-    return inFinder(0, 0) || inFinder(size - 7, 0) || inFinder(0, size - 7);
-  };
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (isInFinder(x, y)) continue;
-      if (random() < 0.45) cells.push({ x, y });
-    }
-  }
-
-  const finderPattern = (fx: number, fy: number) => (
-    <g key={`${fx}-${fy}`}>
-      <rect x={fx} y={fy} width={7} height={7} fill="black" />
-      <rect x={fx + 1} y={fy + 1} width={5} height={5} fill="white" />
-      <rect x={fx + 2} y={fy + 2} width={3} height={3} fill="black" />
-    </g>
-  );
-
-  return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="size-56" shapeRendering="crispEdges">
-      <rect width={size} height={size} fill="white" />
-      {cells.map((c, i) => (
-        <rect key={i} x={c.x} y={c.y} width={1} height={1} fill="black" />
-      ))}
-      {finderPattern(0, 0)}
-      {finderPattern(size - 7, 0)}
-      {finderPattern(0, size - 7)}
-    </svg>
-  );
-}
+import { ArrowLeft, Eye, EyeOff, Loader2, Plus } from "lucide-react";
+import { MockQrCode } from "@/components/ui/mock-qrcode";
 
 export function LoginCard() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [view, setView] = useState<"login" | "qr" | "success">("login");
+  const [view, setView] = useState<"login" | "qr">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -63,6 +20,10 @@ export function LoginCard() {
       setLoading(false);
       next();
     }, 1500);
+  }
+
+  function irParaAtendimentos() {
+    router.push("/atendimentos");
   }
 
   if (view === "qr") {
@@ -95,7 +56,7 @@ export function LoginCard() {
             ) : (
               <button
                 type="button"
-                onClick={() => startLogin(() => setView("success"))}
+                onClick={() => startLogin(irParaAtendimentos)}
                 aria-label="Simular leitura do QR Code"
                 className="absolute inset-0"
               />
@@ -111,23 +72,6 @@ export function LoginCard() {
         >
           <ArrowLeft className="size-5" />
           Voltar
-        </button>
-      </div>
-    );
-  }
-
-  if (view === "success") {
-    return (
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-neutral-900 shadow-2xl sm:p-10">
-        <CheckCircle2 className="mx-auto size-16 text-brand-green" />
-        <h1 className="mt-5 text-xl font-bold">Autenticado com sucesso</h1>
-        <p className="mt-2 text-sm text-neutral-500">Sua identidade foi confirmada pelo Saúde iD.</p>
-        <button
-          type="button"
-          onClick={() => setView("login")}
-          className="mt-8 h-12 w-full rounded-lg bg-brand-green text-base font-semibold text-white transition-colors hover:brightness-110"
-        >
-          Voltar ao início
         </button>
       </div>
     );
@@ -155,7 +99,7 @@ export function LoginCard() {
             return;
           }
           setFormError(false);
-          startLogin(() => setView("success"));
+          startLogin(irParaAtendimentos);
         }}
       >
         <div className="flex flex-col gap-2">
