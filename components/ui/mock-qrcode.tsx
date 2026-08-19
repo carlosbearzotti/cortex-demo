@@ -1,37 +1,30 @@
-'use client'
+"use client";
 
-import QRCode from 'qrcode'
-import { useEffect, useState } from 'react'
+import QRCode from "qrcode";
+import { useEffect, useState } from "react";
 
-const CONTEUDO_PADRAO = 'https://saude5g.cpqd.com.br/mobile'
-
-export function MockQrCode({
-  conteudo = CONTEUDO_PADRAO,
-  size = 224,
-}: {
-  conteudo?: string
-  size?: number
-}) {
-  const [src, setSrc] = useState<string | null>(null)
+export function MockQrCode({ conteudo, size = 224 }: { conteudo?: string; size?: number }) {
+  const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
-    let ativo = true
-    QRCode.toDataURL(conteudo, {
+    let ativo = true;
+    const alvo = conteudo ?? `${window.location.origin}/mobile`;
+    QRCode.toDataURL(alvo, {
       width: size,
       margin: 1,
-      errorCorrectionLevel: 'M',
+      errorCorrectionLevel: "M",
     }).then(
       (url) => {
-        if (ativo) setSrc(url)
+        if (ativo) setSrc(url);
       },
       () => {
-        if (ativo) setSrc(null)
+        if (ativo) setSrc(null);
       },
-    )
+    );
     return () => {
-      ativo = false
-    }
-  }, [conteudo, size])
+      ativo = false;
+    };
+  }, [conteudo, size]);
 
   return (
     <div
@@ -45,5 +38,5 @@ export function MockQrCode({
         <div className="size-full animate-pulse rounded-lg bg-neutral-100" />
       )}
     </div>
-  )
+  );
 }

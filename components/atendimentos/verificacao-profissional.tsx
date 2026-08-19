@@ -106,6 +106,7 @@ export function VerificacaoProfissional({
 
   const p = getProfissionalAtual()
   const urlPopup = `${window.location.origin}/mobile?${new URLSearchParams({
+    direto: '1',
     papel: p.papel,
     profissional: p.nome,
     especialidade: p.especialidade,

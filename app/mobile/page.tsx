@@ -70,12 +70,16 @@ function papelRotulo(papel: string) {
 
 export default function MobilePage() {
   const [fase, setFase] = useState<Fase>('login')
+  const [pronto, setPronto] = useState(false)
   const [solicitacao, setSolicitacao] = useState<Solicitacao | null>(null)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [loginLoading, setLoginLoading] = useState(false)
 
   useEffect(() => {
+    const modoDireto = new URLSearchParams(window.location.search).get('direto') === '1'
     setSolicitacao(lerSolicitacao())
+    setFase(modoDireto ? 'ler-qr' : 'login')
+    setPronto(true)
   }, [])
 
   useEffect(() => {
@@ -136,6 +140,8 @@ export default function MobilePage() {
     enviarCredencial(payload)
     setFase('recusado')
   }
+
+  if (!pronto) return null
 
   return (
     <CelularFrame>
