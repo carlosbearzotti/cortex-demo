@@ -1,48 +1,24 @@
 'use client'
 
-import { Bell, CheckCircle2, Eye, EyeOff, QrCode, ShieldCheck, XCircle } from 'lucide-react'
+import { ArrowLeft, Bell, CheckCircle2, Eye, EyeOff, XCircle } from 'lucide-react'
 import QRCode from 'qrcode'
 import jsQR from 'jsqr'
 import { useEffect, useState } from 'react'
 
+import { AbaAgenda } from '@/components/mobile/aba-agenda'
+import { AbaAtendimento } from '@/components/mobile/aba-atendimento'
+import { AbaCredenciais } from '@/components/mobile/aba-credenciais'
+import { AbaPulseira } from '@/components/mobile/aba-pulseira'
 import { BarraStatus, CelularFrame } from '@/components/mobile/celular-frame'
 import { Consentimento } from '@/components/mobile/consentimento'
-import { CredencialCard } from '@/components/mobile/credencial-card'
 import { MockCamera } from '@/components/mobile/mock-camera'
+import { NavegacaoAbas, type AbaMobile } from '@/components/mobile/navegacao-abas'
+import { PedidoProva } from '@/components/mobile/pedido-prova'
 import { enviarCredencial } from '@/lib/credencial'
 import type { CredencialPayload } from '@/lib/credencial'
-import { PROFISSIONAIS } from '@/lib/profissional-store'
-import type { ProfissionalInfo } from '@/lib/profissional-store'
+import { lerSolicitacao, parseSolicitacao, type Solicitacao } from '@/lib/solicitacao'
 
-type Fase = 'login' | 'consentimento' | 'home' | 'ler-qr' | 'credencial' | 'sucesso' | 'recusado'
-
-interface Solicitacao {
-  profissional: ProfissionalInfo
-  paciente: string
-}
-
-function parseSolicitacao(conteudo: string): Solicitacao | null {
-  const ehUrl = conteudo.startsWith('http://') || conteudo.startsWith('https://')
-  const params = new URLSearchParams(
-    ehUrl ? new URL(conteudo).search : conteudo.replace(/^\?/, ''),
-  )
-  const papel = params.get('papel')
-  if (papel !== 'medico' && papel !== 'psicologo') return null
-  const base = PROFISSIONAIS[papel]
-  return {
-    profissional: {
-      papel,
-      nome: params.get('profissional') || base.nome,
-      especialidade: params.get('especialidade') || base.especialidade,
-      documento: params.get('documento') || base.documento,
-    },
-    paciente: params.get('paciente') || '',
-  }
-}
-
-function lerSolicitacao(): Solicitacao | null {
-  return parseSolicitacao(window.location.search)
-}
+type Fase = 'login' | 'consentimento' | 'home' | 'ler-qr' | 'pedido-prova' | 'sucesso' | 'recusado'
 
 async function lerQrDaTela(): Promise<Solicitacao | null> {
   try {
@@ -64,21 +40,21 @@ async function lerQrDaTela(): Promise<Solicitacao | null> {
   }
 }
 
-function papelRotulo(papel: string) {
-  return papel === 'medico' ? 'Médico' : 'Psicólogo'
-}
-
 export default function MobilePage() {
   const [fase, setFase] = useState<Fase>('login')
   const [pronto, setPronto] = useState(false)
   const [solicitacao, setSolicitacao] = useState<Solicitacao | null>(null)
+  const [aba, setAba] = useState<AbaMobile>('agenda')
+  const [modoDireto, setModoDireto] = useState(false)
+  const [leituraFalhou, setLeituraFalhou] = useState(false)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [loginLoading, setLoginLoading] = useState(false)
 
   useEffect(() => {
     const modoDireto = new URLSearchParams(window.location.search).get('direto') === '1'
+    setModoDireto(modoDireto)
     setSolicitacao(lerSolicitacao())
-    setFase(modoDireto ? 'credencial' : 'login')
+    setFase(modoDireto ? 'pedido-prova' : 'login')
     setPronto(true)
   }, [])
 
@@ -91,11 +67,16 @@ export default function MobilePage() {
       if (!ativo) return
       if (lida) {
         setSolicitacao(lida)
+        setLeituraFalhou(false)
         console.info(
           `[SaudeID] QR decodificado: ${lida.profissional.nome} (${lida.profissional.documento})`,
         )
+        setFase('pedido-prova')
+      } else {
+        setLeituraFalhou(true)
+        setAba('credenciais')
+        setFase('home')
       }
-      setFase('credencial')
     }, 2600)
     return () => {
       ativo = false
@@ -105,7 +86,10 @@ export default function MobilePage() {
 
   useEffect(() => {
     if (fase !== 'sucesso' && fase !== 'recusado') return
-    const timer = window.setTimeout(() => window.close(), 1600)
+    const timer = window.setTimeout(() => {
+      setAba('atendimento')
+      setFase('home')
+    }, 1600)
     return () => window.clearTimeout(timer)
   }, [fase])
 
@@ -211,110 +195,61 @@ export default function MobilePage() {
             </span>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {solicitacao ? (
-              <div className="flex flex-col gap-4">
-                <p className="text-sm font-semibold text-neutral-600">Olá, Maria</p>
-
-                <div className="rounded-2xl border border-[#B9D9F0] bg-[#EDF4FF] p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#31587F]/10">
-                      <ShieldCheck className="size-6 text-[#31587F]" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-neutral-900">
-                        Solicitação de credencial
-                      </p>
-                      <p className="text-sm text-neutral-600">
-                        {solicitacao.profissional.nome} ({papelRotulo(solicitacao.profissional.papel)})
-                        deseja acessar seu prontuário.
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setFase('ler-qr')}
-                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#31587F] text-sm font-semibold text-white transition-colors hover:bg-[#3C78A2]"
-                  >
-                    <QrCode className="size-5" />
-                    Ler QR Code
-                  </button>
-                </div>
-
-                <p className="text-center text-xs text-neutral-500">
-                  A solicitação foi enviada pelo profissional no atendimento.
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-4">
-                <p className="text-sm font-semibold text-neutral-600">Olá, Maria</p>
-                <div className="rounded-2xl bg-white p-5 shadow-sm">
-                  <p className="text-sm font-bold text-neutral-900">Sua agenda</p>
-                  <p className="mt-1 text-sm text-neutral-600">
-                    Nenhum evento programado para hoje.
-                  </p>
-                </div>
-                <p className="text-center text-xs text-neutral-500">
-                  Abra esta tela pela plataforma para simular a leitura do QR Code.
-                </p>
-              </div>
+          <div className="flex min-h-0 flex-1 flex-col">
+            {aba === 'agenda' && <AbaAgenda />}
+            {aba === 'pulseira' && <AbaPulseira />}
+            {aba === 'atendimento' && <AbaAtendimento />}
+            {aba === 'credenciais' && (
+              <AbaCredenciais
+                solicitacao={solicitacao}
+                leituraFalhou={leituraFalhou}
+                onLimparAviso={() => setLeituraFalhou(false)}
+                onLerQr={() => setFase('ler-qr')}
+                onVisualizarPedido={() => setFase('pedido-prova')}
+              />
             )}
           </div>
+
+          <NavegacaoAbas ativa={aba} onChange={setAba} />
         </div>
       )}
 
       {fase === 'ler-qr' && (
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex h-12 shrink-0 items-center justify-between bg-black px-4">
+            <button
+              type="button"
+              onClick={() => {
+                setLeituraFalhou(false)
+                setAba('credenciais')
+                setFase('home')
+              }}
+              aria-label="Voltar"
+              className="text-white"
+            >
+              <ArrowLeft className="size-5" />
+            </button>
             <p className="text-sm font-semibold text-white">Leitor de QR Code</p>
+            <span className="w-5" />
           </div>
           <MockCamera />
         </div>
       )}
 
-      {fase === 'credencial' && solicitacao && (
-        <div className="flex min-h-0 flex-1 flex-col bg-neutral-100">
-          <div className="flex h-12 shrink-0 items-center px-4">
-            <p className="text-base font-bold text-neutral-900">Autorização de acesso</p>
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            <CredencialCard profissional={solicitacao.profissional} />
-
-            <div className="mt-4 rounded-xl border border-neutral-200 bg-white p-4">
-              <p className="text-sm font-bold text-neutral-900">Solicitação</p>
-              <p className="mt-1 text-sm text-neutral-600">
-                <span className="font-semibold">{solicitacao.profissional.nome}</span> solicita
-                acesso ao prontuário de{' '}
-                <span className="font-semibold">{solicitacao.paciente || 'Maria Oliveira Santos'}</span>{' '}
-                para realizar o atendimento.
-              </p>
-            </div>
-
-            <p className="mt-3 text-xs text-neutral-500">
-              Ao autorizar, sua credencial de saúde é compartilhada de forma segura com o
-              profissional.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 gap-3 border-t border-neutral-200 bg-white px-4 py-4">
-            <button
-              type="button"
-              onClick={recusar}
-              className="h-12 flex-1 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-100"
-            >
-              Recusar
-            </button>
-            <button
-              type="button"
-              onClick={autorizar}
-              className="h-12 flex-1 rounded-xl bg-[#31587F] text-sm font-semibold text-white transition-colors hover:bg-[#3C78A2]"
-            >
-              Autorizar
-            </button>
-          </div>
-        </div>
+      {fase === 'pedido-prova' && solicitacao && (
+        <PedidoProva
+          solicitacao={solicitacao}
+          onVoltar={
+            modoDireto
+              ? undefined
+              : () => {
+                  setAba('credenciais')
+                  setFase('home')
+                }
+          }
+          onCompartilhar={autorizar}
+          onRecusar={recusar}
+        />
       )}
 
       {fase === 'sucesso' && (
@@ -322,12 +257,9 @@ export default function MobilePage() {
           <div className="flex size-20 items-center justify-center rounded-full bg-[#E8F5E9]">
             <CheckCircle2 className="size-10 text-[#1D6F00]" />
           </div>
-          <h2 className="mt-5 text-lg font-bold text-neutral-900">
-            Credencial compartilhada
-          </h2>
+          <h2 className="mt-5 text-lg font-bold text-neutral-900">Credencial compartilhada</h2>
           <p className="mt-2 text-sm text-neutral-600">
-            O profissional já pode acessar o prontuário. Esta janela será fechada
-            automaticamente.
+            O profissional já pode acessar o prontuário. Abrindo o seu app...
           </p>
         </div>
       )}
@@ -339,8 +271,7 @@ export default function MobilePage() {
           </div>
           <h2 className="mt-5 text-lg font-bold text-neutral-900">Solicitação recusada</h2>
           <p className="mt-2 text-sm text-neutral-600">
-            Você não autorizou o compartilhamento da credencial. Esta janela será fechada
-            automaticamente.
+            Você não autorizou o compartilhamento da credencial. Abrindo o seu app...
           </p>
         </div>
       )}

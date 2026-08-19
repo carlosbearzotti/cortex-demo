@@ -1,0 +1,77 @@
+'use client'
+
+import { ArrowLeft, ShieldCheck } from 'lucide-react'
+
+import { CredencialCard } from '@/components/mobile/credencial-card'
+import type { Solicitacao } from '@/lib/solicitacao'
+
+export function PedidoProva({
+  solicitacao,
+  onVoltar,
+  onCompartilhar,
+  onRecusar,
+}: {
+  solicitacao: Solicitacao
+  onVoltar?: () => void
+  onCompartilhar: () => void
+  onRecusar: () => void
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-neutral-100">
+      <div className="flex h-12 shrink-0 items-center gap-2 px-4">
+        {onVoltar && (
+          <button
+            type="button"
+            onClick={onVoltar}
+            aria-label="Voltar"
+            className="text-neutral-600"
+          >
+            <ArrowLeft className="size-5" />
+          </button>
+        )}
+        <p className="text-base font-bold text-neutral-900">Pedido de prova</p>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        <CredencialCard profissional={solicitacao.profissional} />
+
+        <div className="mt-4 rounded-xl border border-neutral-200 bg-white p-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="size-5 text-[#31587F]" />
+            <p className="text-sm font-bold text-neutral-900">Solicitação</p>
+          </div>
+          <p className="mt-2 text-sm text-neutral-600">
+            <span className="font-semibold">{solicitacao.profissional.nome}</span> solicita
+            acesso ao prontuário de{' '}
+            <span className="font-semibold">
+              {solicitacao.paciente || 'Maria Oliveira Santos'}
+            </span>{' '}
+            para realizar o atendimento.
+          </p>
+        </div>
+
+        <p className="mt-3 text-xs text-neutral-500">
+          Ao compartilhar, sua credencial de saúde é enviada de forma segura para confirmar a
+          identidade do profissional.
+        </p>
+      </div>
+
+      <div className="flex shrink-0 gap-3 border-t border-neutral-200 bg-white px-4 py-4">
+        <button
+          type="button"
+          onClick={onRecusar}
+          className="h-12 flex-1 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-100"
+        >
+          Recusar
+        </button>
+        <button
+          type="button"
+          onClick={onCompartilhar}
+          className="h-12 flex-1 rounded-xl bg-[#31587F] text-sm font-semibold text-white transition-colors hover:bg-[#3C78A2]"
+        >
+          Compartilhar dados
+        </button>
+      </div>
+    </div>
+  )
+}
