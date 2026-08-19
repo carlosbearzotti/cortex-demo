@@ -94,16 +94,8 @@ export function VerificacaoProfissional({
   if (!aberto) return null
 
   const abrirAppPaciente = () => {
-    const p = getProfissionalAtual()
-    const params = new URLSearchParams({
-      papel: p.papel,
-      profissional: p.nome,
-      especialidade: p.especialidade,
-      documento: p.documento,
-      paciente: nomePaciente,
-    })
     window.open(
-      `/mobile?${params.toString()}`,
+      `${urlPopup}`,
       'SaudeID',
       'width=400,height=800,left=200,top=80',
     )
@@ -111,6 +103,15 @@ export function VerificacaoProfissional({
   }
 
   const credencial = getCredencial()?.profissional ?? getProfissionalAtual()
+
+  const p = getProfissionalAtual()
+  const urlPopup = `${window.location.origin}/mobile?${new URLSearchParams({
+    papel: p.papel,
+    profissional: p.nome,
+    especialidade: p.especialidade,
+    documento: p.documento,
+    paciente: nomePaciente,
+  }).toString()}`
 
   return (
     <div
@@ -178,7 +179,7 @@ export function VerificacaoProfissional({
                 aria-label="Abrir app Saúde iD para ler o QR Code"
                 className="group relative rounded-2xl border border-neutral-200 p-3 transition-colors hover:border-[#31587F]"
               >
-                <MockQrCode />
+                <MockQrCode conteudo={urlPopup} />
                 <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/0 transition-colors group-hover:bg-white/20" />
               </button>
             </div>

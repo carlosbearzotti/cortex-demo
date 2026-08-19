@@ -1,6 +1,8 @@
 'use client'
 
 import { Bell, CheckCircle2, Eye, EyeOff, QrCode, ShieldCheck, XCircle } from 'lucide-react'
+import QRCode from 'qrcode'
+import jsQR from 'jsqr'
 import { useEffect, useState } from 'react'
 
 import { BarraStatus, CelularFrame } from '@/components/mobile/celular-frame'
@@ -19,8 +21,11 @@ interface Solicitacao {
   paciente: string
 }
 
-function lerSolicitacao(): Solicitacao | null {
-  const params = new URLSearchParams(window.location.search)
+function parseSolicitacao(conteudo: string): Solicitacao | null {
+  const ehUrl = conteudo.startsWith('http://') || conteudo.startsWith('https://')
+  const params = new URLSearchParams(
+    ehUrl ? new URL(conteudo).search : conteudo.replace(/^\?/, ''),
+  )
   const papel = params.get('papel')
   if (papel !== 'medico' && papel !== 'psicologo') return null
   const base = PROFISSIONAIS[papel]
@@ -32,6 +37,30 @@ function lerSolicitacao(): Solicitacao | null {
       documento: params.get('documento') || base.documento,
     },
     paciente: params.get('paciente') || '',
+  }
+}
+
+function lerSolicitacao(): Solicitacao | null {
+  return parseSolicitacao(window.location.search)
+}
+
+async function lerQrDaTela(): Promise<Solicitacao | null> {
+  try {
+    const conteudo = window.location.href
+    const canvas = document.createElement('canvas')
+    await QRCode.toCanvas(canvas, conteudo, {
+      width: 320,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+    })
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const resultado = jsQR(data, width, height)
+    if (!resultado?.data) return null
+    return parseSolicitacao(resultado.data)
+  } catch {
+    return null
   }
 }
 
@@ -51,8 +80,23 @@ export default function MobilePage() {
 
   useEffect(() => {
     if (fase !== 'ler-qr') return
-    const timer = window.setTimeout(() => setFase('credencial'), 2600)
-    return () => window.clearTimeout(timer)
+    let ativo = true
+    const timer = window.setTimeout(async () => {
+      if (!ativo) return
+      const lida = await lerQrDaTela()
+      if (!ativo) return
+      if (lida) {
+        setSolicitacao(lida)
+        console.info(
+          `[SaudeID] QR decodificado: ${lida.profissional.nome} (${lida.profissional.documento})`,
+        )
+      }
+      setFase('credencial')
+    }, 2600)
+    return () => {
+      ativo = false
+      window.clearTimeout(timer)
+    }
   }, [fase])
 
   useEffect(() => {
