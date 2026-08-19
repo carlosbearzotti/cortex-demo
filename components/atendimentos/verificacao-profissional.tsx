@@ -3,6 +3,8 @@
 import {
   BadgeCheck,
   Brain,
+  Eye,
+  EyeOff,
   Loader2,
   QrCode,
   ShieldCheck,
@@ -10,11 +12,15 @@ import {
   Stethoscope,
   XCircle,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { MockQrCode } from '@/components/ui/mock-qrcode'
-import { CHAVE_CREDENCIAL, limparCredencial } from '@/lib/credencial'
+import {
+  CHAVE_CREDENCIAL,
+  lerCredencial,
+  limparCredencial,
+} from '@/lib/credencial'
 import type { CredencialPayload, Papel } from '@/lib/credencial'
 import {
   getCredencial,
@@ -56,20 +62,46 @@ export function VerificacaoProfissional({
   onFechar,
 }: VerificacaoProfissionalProps) {
   const [fase, setFase] = useState<Fase>('escolha')
+  const [emailMedico, setEmailMedico] = useState('')
+  const [senhaMedico, setSenhaMedico] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [loginErro, setLoginErro] = useState(false)
+  const [loginLoading, setLoginLoading] = useState(false)
+
+  const processarCredencial = useCallback((payload: CredencialPayload) => {
+    limparCredencial()
+    if (payload.autorizado) {
+      setCredencial(payload)
+      setProfissionalVerificado()
+      const emailPadrao =
+        payload.profissional.papel === 'medico'
+          ? 'carlos.almeida@cpqd.com.br'
+          : 'ana.souza@cpqd.com.br'
+      setEmailMedico(emailPadrao)
+      setSenhaMedico('123456')
+      setLoginErro(false)
+      setLoginLoading(false)
+      setFase('verificado')
+    } else {
+      setFase('negado')
+    }
+  }, [])
 
   useEffect(() => {
     if (!aberto) return
     resetarVerificacao()
     setFase('escolha')
+    const pendente = lerCredencial()
+    if (pendente) processarCredencial(pendente)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onFechar()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [aberto, onFechar])
+  }, [aberto, onFechar, processarCredencial])
 
   useEffect(() => {
-    if (!aberto || fase !== 'aguardando') return
+    if (!aberto) return
     const aoReceber = (e: StorageEvent) => {
       if (e.key !== CHAVE_CREDENCIAL || e.newValue == null) return
       let payload: CredencialPayload | null = null
@@ -78,18 +110,11 @@ export function VerificacaoProfissional({
       } catch {
         return
       }
-      limparCredencial()
-      if (payload.autorizado) {
-        setCredencial(payload)
-        setProfissionalVerificado()
-        setFase('verificado')
-      } else {
-        setFase('negado')
-      }
+      processarCredencial(payload)
     }
     window.addEventListener('storage', aoReceber)
     return () => window.removeEventListener('storage', aoReceber)
-  }, [aberto, fase])
+  }, [aberto, processarCredencial])
 
   if (!aberto) return null
 
@@ -103,6 +128,19 @@ export function VerificacaoProfissional({
   }
 
   const credencial = getCredencial()?.profissional ?? getProfissionalAtual()
+
+  const entrarEIniciar = () => {
+    if (!emailMedico.trim() || !senhaMedico.trim()) {
+      setLoginErro(true)
+      return
+    }
+    setLoginErro(false)
+    setLoginLoading(true)
+    window.setTimeout(() => {
+      setLoginLoading(false)
+      onConfirmar()
+    }, 1200)
+  }
 
   const p = getProfissionalAtual()
   const urlPopup = `${window.location.origin}/mobile?${new URLSearchParams({
@@ -169,8 +207,9 @@ export function VerificacaoProfissional({
               Verificação de identidade profissional
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
-              Clique no QR Code para abrir o app <strong>Saúde iD</strong> no celular e ler a
-              credencial de {getProfissionalAtual().nome}.
+              Clique no QR Code para abrir o app <strong>Saúde iD</strong> no celular ou aponte a
+              câmera para ele. Assim que o paciente autorizar, o acesso é liberado aqui
+              automaticamente.
             </p>
 
             <div className="mt-6 flex justify-center">
@@ -233,15 +272,73 @@ export function VerificacaoProfissional({
               <p className="mt-1 text-sm font-medium text-brand-green">{credencial.documento}</p>
             </div>
 
+            <div className="mt-5 rounded-xl border border-neutral-200 bg-white p-4 text-left">
+              <p className="text-sm font-bold text-neutral-900">Login do profissional</p>
+
+              <div className="mt-3 flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="email-medico" className="text-sm font-medium text-neutral-800">
+                    E-mail
+                  </label>
+                  <input
+                    id="email-medico"
+                    type="email"
+                    value={emailMedico}
+                    onChange={(e) => setEmailMedico(e.target.value)}
+                    placeholder="email@cpqd.com.br"
+                    className="h-11 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 text-sm text-neutral-900 outline-none transition-colors focus:border-[#31587F] focus:bg-white focus:ring-2 focus:ring-[#31587F]/20"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="senha-medico" className="text-sm font-medium text-neutral-800">
+                    Senha
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="senha-medico"
+                      type={mostrarSenha ? 'text' : 'password'}
+                      value={senhaMedico}
+                      onChange={(e) => setSenhaMedico(e.target.value)}
+                      placeholder="••••••"
+                      className="h-11 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 pr-11 text-sm text-neutral-900 outline-none transition-colors focus:border-[#31587F] focus:bg-white focus:ring-2 focus:ring-[#31587F]/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setMostrarSenha((v) => !v)}
+                      aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 transition-colors hover:text-neutral-700"
+                    >
+                      {mostrarSenha ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                    </button>
+                  </div>
+                </div>
+
+                {loginErro && (
+                  <p className="text-sm text-red-600">
+                    Informe e-mail e senha para iniciar o atendimento.
+                  </p>
+                )}
+              </div>
+            </div>
+
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="secondary" onClick={onFechar}>
                 Voltar
               </Button>
               <Button
                 className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
-                onClick={onConfirmar}
+                disabled={loginLoading}
+                onClick={entrarEIniciar}
               >
-                Iniciar atendimento
+                {loginLoading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Entrando...
+                  </>
+                ) : (
+                  'Entrar e iniciar atendimento'
+                )}
               </Button>
             </div>
           </>

@@ -1,9 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2, Plus } from "lucide-react";
 import { MockQrCode } from "@/components/ui/mock-qrcode";
+import {
+  CHAVE_CREDENCIAL,
+  lerCredencial,
+  limparCredencial,
+} from "@/lib/credencial";
+import type { CredencialPayload } from "@/lib/credencial";
 
 export function LoginCard() {
   const router = useRouter();
@@ -26,7 +32,40 @@ export function LoginCard() {
     router.push("/atendimentos");
   }
 
+  useEffect(() => {
+    if (view !== "qr") return;
+    const pendente = lerCredencial();
+    if (pendente?.autorizado) {
+      limparCredencial();
+      startLogin(irParaAtendimentos);
+      return;
+    }
+    const aoReceber = (e: StorageEvent) => {
+      if (e.key !== CHAVE_CREDENCIAL || e.newValue == null) return;
+      let payload: CredencialPayload | null = null;
+      try {
+        payload = JSON.parse(e.newValue) as CredencialPayload;
+      } catch {
+        return;
+      }
+      if (!payload?.autorizado) return;
+      limparCredencial();
+      startLogin(irParaAtendimentos);
+    };
+    window.addEventListener("storage", aoReceber);
+    return () => window.removeEventListener("storage", aoReceber);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
   if (view === "qr") {
+    const urlQrLogin = `${window.location.origin}/mobile?${new URLSearchParams({
+      direto: "1",
+      papel: "medico",
+      profissional: "Dr. Carlos Almeida",
+      especialidade: "Clínico Geral",
+      documento: "CRM-SP 654321",
+      paciente: "Maria Oliveira Santos",
+    }).toString()}`;
     return (
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-neutral-900 shadow-2xl sm:p-10">
         <div className="flex flex-col items-center">
@@ -48,7 +87,7 @@ export function LoginCard() {
 
         <div className="mt-6 flex justify-center">
           <div className="relative rounded-2xl border border-neutral-200 p-3">
-            <MockQrCode />
+            <MockQrCode conteudo={urlQrLogin} />
             {loading ? (
               <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/80">
                 <Loader2 className="size-10 animate-spin text-brand-green" />
