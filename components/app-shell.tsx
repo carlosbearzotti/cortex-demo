@@ -6,7 +6,7 @@ import { useState, useSyncExternalStore } from 'react'
 
 import { NavegacaoLateral } from '@/components/navegacao-lateral'
 import {
-  PROFISSIONAL_MOCK,
+  getProfissionalAtual,
   isProfissionalVerificado,
   subscribe,
 } from '@/lib/profissional-store'
@@ -14,6 +14,7 @@ import {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [usuario] = useState('maria.santos')
   const verificado = useSyncExternalStore(subscribe, isProfissionalVerificado, isProfissionalVerificado)
+  const profissional = getProfissionalAtual()
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-neutral-100">
@@ -28,11 +29,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2">
           {verificado && (
             <span
-              title={`${PROFISSIONAL_MOCK.nome} · ${PROFISSIONAL_MOCK.especialidade} · ${PROFISSIONAL_MOCK.documento}`}
+              title={`${profissional.nome} · ${profissional.especialidade} · ${profissional.documento}`}
               className="hidden items-center gap-1.5 rounded-full bg-[#e4f2d0] px-3 py-1.5 text-xs font-semibold text-[#4a7a1f] md:inline-flex"
             >
               <BadgeCheck className="size-4" />
-              {PROFISSIONAL_MOCK.nome} · {PROFISSIONAL_MOCK.documento}
+              {profissional.nome} · {profissional.documento}
             </span>
           )}
 

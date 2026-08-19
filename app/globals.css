@@ -100,3 +100,19 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes qr-scan {
+  0% {
+    top: 10%;
+  }
+  50% {
+    top: 86%;
+  }
+  100% {
+    top: 10%;
+  }
+}
+
+.animate-qr-scan {
+  animation: qr-scan 1.8s ease-in-out infinite;
+}

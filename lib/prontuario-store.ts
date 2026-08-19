@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { getProfissionalAtual } from './profissional-store'
+
 export interface Alteracao {
   id: string
   aba: string
@@ -17,6 +19,8 @@ export interface ResumoAtendimento {
   data: string
   observacoes: string
   alteracoes: Alteracao[]
+  profissional?: string
+  papel?: string
   criadoEm: number
 }
 
@@ -281,6 +285,8 @@ const RESUMOS_SEMEADOS: ResumoAtendimento[] = [
     data: '12/08/2026',
     observacoes:
       'Paciente relatou melhora na disposição e adesão às caminhadas. PA 135/85 mmHg, sem intercorrências. Orientada a manter rotina atual.',
+    profissional: 'Dr. Carlos Almeida · Clínico Geral',
+    papel: 'medico',
     alteracoes: [
       {
         id: 'res-seed-1a',
@@ -299,6 +305,8 @@ const RESUMOS_SEMEADOS: ResumoAtendimento[] = [
     data: '08/08/2026',
     observacoes:
       'Acompanhamento de rotina. Paciente iniciou caminhadas diárias de 30 minutos e segue medicação conforme prescrito. Sem queixas.',
+    profissional: 'Dra. Ana Souza · Psicóloga Clínica',
+    papel: 'psicologo',
     alteracoes: [
       {
         id: 'res-seed-2a',
@@ -532,12 +540,15 @@ export function finalizarSessao(
   tipo = 'Atendimento online',
 ): ResumoAtendimento | null {
   const estado = estadoAtivo()
+  const profissional = getProfissionalAtual()
   const resumo: ResumoAtendimento = {
     id: gerarId(),
     tipo,
     data: formatarDataHoje(),
     observacoes,
     alteracoes: [...alteracoesSessao],
+    profissional: `${profissional.nome} · ${profissional.especialidade}`,
+    papel: profissional.papel,
     criadoEm: Date.now(),
   }
   estado.resumos = [...estado.resumos, resumo]

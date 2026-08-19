@@ -1,4 +1,6 @@
-import { useState } from 'react'
+'use client'
+
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { AbaAtendimentosPeriodicos } from '@/components/agendamento/aba-atendimentos-periodicos'
 import { AbaGeral } from '@/components/agendamento/aba-geral'
@@ -9,7 +11,15 @@ import { AbaQuestionario } from '@/components/agendamento/aba-questionario'
 import { AbaSaude } from '@/components/agendamento/aba-saude'
 import { AbaTarefas } from '@/components/agendamento/aba-tarefas'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs'
-import { getAbasAlteradas, useProntuario } from '@/lib/prontuario-store'
+import {
+  getAbasAlteradas,
+  useProntuario,
+} from '@/lib/prontuario-store'
+import {
+  getPapelAtivo,
+  subscribe as subscribeProfissional,
+} from '@/lib/profissional-store'
+import type { Papel } from '@/lib/credencial'
 
 const ABAS = [
   { valor: 'Geral', Conteudo: AbaGeral },
@@ -22,19 +32,41 @@ const ABAS = [
   { valor: 'Questionário', Conteudo: AbaQuestionario },
 ]
 
+const ABAS_POR_PAPEL: Record<Papel, string[]> = {
+  medico: [
+    'Geral',
+    'Questionário',
+    'Saúde',
+    'Monitoramento',
+    'Atendimentos periódicos',
+    'Medicamentos',
+  ],
+  psicologo: ['Geral', 'Tarefas não farmacológicas', 'Profissionais'],
+}
+
 interface PlanoCuidadoTabsProps {
   editavel?: boolean
 }
 
 export function PlanoCuidadoTabs({ editavel = false }: PlanoCuidadoTabsProps) {
-  const [activeTab, setActiveTab] = useState(ABAS[0].valor)
+  const papel = useSyncExternalStore(
+    subscribeProfissional,
+    getPapelAtivo,
+    getPapelAtivo,
+  )
+  const abasVisiveis = ABAS.filter((aba) => ABAS_POR_PAPEL[papel].includes(aba.valor))
+  const [activeTab, setActiveTab] = useState(abasVisiveis[0].valor)
   useProntuario()
   const abasAlteradas = getAbasAlteradas()
+
+  useEffect(() => {
+    setActiveTab(abasVisiveis[0].valor)
+  }, [papel])
 
   return (
     <Tabs value={activeTab} onValueChange={(value) => setActiveTab(String(value))}>
       <TabsList>
-        {ABAS.map((aba) => (
+        {abasVisiveis.map((aba) => (
           <TabsTab key={aba.valor} value={aba.valor} className="relative">
             {aba.valor}
             {abasAlteradas.includes(aba.valor) && (
@@ -44,7 +76,7 @@ export function PlanoCuidadoTabs({ editavel = false }: PlanoCuidadoTabsProps) {
         ))}
       </TabsList>
 
-      {ABAS.map((aba) => (
+      {abasVisiveis.map((aba) => (
         <TabsPanel key={aba.valor} value={aba.valor}>
           <aba.Conteudo editavel={editavel} />
         </TabsPanel>
