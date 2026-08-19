@@ -78,7 +78,7 @@ export default function MobilePage() {
   useEffect(() => {
     const modoDireto = new URLSearchParams(window.location.search).get('direto') === '1'
     setSolicitacao(lerSolicitacao())
-    setFase(modoDireto ? 'ler-qr' : 'login')
+    setFase(modoDireto ? 'credencial' : 'login')
     setPronto(true)
   }, [])
 
