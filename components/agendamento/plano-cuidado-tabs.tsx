@@ -54,14 +54,16 @@ export function PlanoCuidadoTabs({ editavel = false }: PlanoCuidadoTabsProps) {
     getPapelAtivo,
     getPapelAtivo,
   )
-  const abasVisiveis = ABAS.filter((aba) => ABAS_POR_PAPEL[papel].includes(aba.valor))
+  const abasVisiveis = editavel
+    ? ABAS
+    : ABAS.filter((aba) => ABAS_POR_PAPEL[papel].includes(aba.valor))
   const [activeTab, setActiveTab] = useState(abasVisiveis[0].valor)
   useProntuario()
   const abasAlteradas = getAbasAlteradas()
 
   useEffect(() => {
     setActiveTab(abasVisiveis[0].valor)
-  }, [papel])
+  }, [papel, editavel])
 
   return (
     <Tabs value={activeTab} onValueChange={(value) => setActiveTab(String(value))}>

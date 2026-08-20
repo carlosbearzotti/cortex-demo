@@ -9,16 +9,34 @@ import { AbaAgenda } from '@/components/mobile/aba-agenda'
 import { AbaAtendimento } from '@/components/mobile/aba-atendimento'
 import { AbaCredenciais } from '@/components/mobile/aba-credenciais'
 import { AbaPulseira } from '@/components/mobile/aba-pulseira'
+import { Carteira } from '@/components/mobile/carteira'
 import { BarraStatus, CelularFrame } from '@/components/mobile/celular-frame'
 import { Consentimento } from '@/components/mobile/consentimento'
+import { DetalheCredencial } from '@/components/mobile/detalhe-credencial'
+import { LoginMedico } from '@/components/mobile/login-medico'
 import { MockCamera } from '@/components/mobile/mock-camera'
 import { NavegacaoAbas, type AbaMobile } from '@/components/mobile/navegacao-abas'
 import { PedidoProva } from '@/components/mobile/pedido-prova'
+import {
+  credencialDeProfissional,
+  salvarCredencialCarteira,
+  type CredencialCarteira,
+} from '@/lib/carteira'
 import { enviarCredencial } from '@/lib/credencial'
 import type { CredencialPayload } from '@/lib/credencial'
 import { lerSolicitacao, parseSolicitacao, type Solicitacao } from '@/lib/solicitacao'
 
-type Fase = 'login' | 'consentimento' | 'home' | 'ler-qr' | 'pedido-prova' | 'sucesso' | 'recusado'
+type Fase =
+  | 'login'
+  | 'consentimento'
+  | 'home'
+  | 'ler-qr'
+  | 'pedido-prova'
+  | 'sucesso'
+  | 'recusado'
+  | 'carteira'
+  | 'detalhe-credencial'
+  | 'login-medico'
 
 async function lerQrDaTela(): Promise<Solicitacao | null> {
   try {
@@ -49,6 +67,8 @@ export default function MobilePage() {
   const [leituraFalhou, setLeituraFalhou] = useState(false)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [loginLoading, setLoginLoading] = useState(false)
+  const [credencialEmDetalhe, setCredencialEmDetalhe] = useState<CredencialCarteira | null>(null)
+  const [origemLeitor, setOrigemLeitor] = useState<'credenciais' | 'carteira'>('credenciais')
 
   useEffect(() => {
     const modoDireto = new URLSearchParams(window.location.search).get('direto') === '1'
@@ -74,6 +94,10 @@ export default function MobilePage() {
         setFase('pedido-prova')
       } else {
         setLeituraFalhou(true)
+        if (origemLeitor === 'carteira') {
+          setFase('carteira')
+          return
+        }
         setAba('credenciais')
         setFase('home')
       }
@@ -82,13 +106,12 @@ export default function MobilePage() {
       ativo = false
       window.clearTimeout(timer)
     }
-  }, [fase])
+  }, [fase, origemLeitor])
 
   useEffect(() => {
     if (fase !== 'sucesso' && fase !== 'recusado') return
     const timer = window.setTimeout(() => {
-      setAba('atendimento')
-      setFase('home')
+      setFase('carteira')
     }, 1600)
     return () => window.clearTimeout(timer)
   }, [fase])
@@ -110,6 +133,7 @@ export default function MobilePage() {
       enviadoEm: Date.now(),
     }
     enviarCredencial(payload)
+    salvarCredencialCarteira(credencialDeProfissional(solicitacao.profissional))
     setFase('sucesso')
   }
 
@@ -123,6 +147,14 @@ export default function MobilePage() {
     }
     enviarCredencial(payload)
     setFase('recusado')
+  }
+
+  function sairDaCarteira() {
+    setSolicitacao(null)
+    setCredencialEmDetalhe(null)
+    setLeituraFalhou(false)
+    setModoDireto(false)
+    setFase('login-medico')
   }
 
   if (!pronto) return null
@@ -249,6 +281,34 @@ export default function MobilePage() {
           }
           onCompartilhar={autorizar}
           onRecusar={recusar}
+        />
+      )}
+
+      {fase === 'carteira' && (
+        <Carteira
+          onAbrir={(credencial) => {
+            setCredencialEmDetalhe(credencial)
+            setFase('detalhe-credencial')
+          }}
+          onLerCredencial={() => {
+            setOrigemLeitor('carteira')
+            setFase('ler-qr')
+          }}
+          onSair={sairDaCarteira}
+        />
+      )}
+
+      {fase === 'detalhe-credencial' && credencialEmDetalhe && (
+        <DetalheCredencial
+          credencial={credencialEmDetalhe}
+          onVoltar={() => setFase('carteira')}
+        />
+      )}
+
+      {fase === 'login-medico' && (
+        <LoginMedico
+          onEntrar={() => setFase('carteira')}
+          onVoltar={() => setFase('login')}
         />
       )}
 
