@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 
 export type StatusAtendimentoAtivo = 'AGUARDANDO' | 'EM_ANDAMENTO' | 'CONCLUIDO'
 
@@ -14,9 +14,26 @@ export interface AtendimentoAtivo {
 }
 
 export const CHAVE_ATENDIMENTO_ATIVO = 'atendimento_ativo_5gsaude'
+const CANAL_ATENDIMENTO = 'atendimento_5gsaude'
+
+let canal: BroadcastChannel | null = null
+
+function getCanal(): BroadcastChannel {
+  if (!canal && typeof window !== 'undefined') {
+    canal = new BroadcastChannel(CANAL_ATENDIMENTO)
+  }
+  return canal!
+}
 
 export function gravarAtendimentoAtivo(atendimento: AtendimentoAtivo) {
   localStorage.setItem(CHAVE_ATENDIMENTO_ATIVO, JSON.stringify(atendimento))
+  if (typeof window !== 'undefined') {
+    try {
+      getCanal().postMessage({ type: 'NOVO_ATENDIMENTO', atendimento })
+    } catch {
+      // noop
+    }
+  }
 }
 
 export function lerAtendimentoAtivo(): AtendimentoAtivo | null {
@@ -54,4 +71,32 @@ export function useAtendimentoAtivo() {
   }, [])
 
   return dado
+}
+
+export function useNotificacaoAtendimento(
+  onNovaSolicitacao: (atendimento: AtendimentoAtivo) => void
+) {
+  const callbackRef = useCallback(onNovaSolicitacao, [onNovaSolicitacao])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    let canalLocal: BroadcastChannel
+    try {
+      canalLocal = getCanal()
+    } catch {
+      return
+    }
+
+    const handler = (event: MessageEvent) => {
+      if (event.data?.type === 'NOVO_ATENDIMENTO' && event.data.atendimento) {
+        callbackRef(event.data.atendimento)
+      }
+    }
+
+    canalLocal.addEventListener('message', handler)
+    return () => {
+      canalLocal.removeEventListener('message', handler)
+    }
+  }, [callbackRef])
 }

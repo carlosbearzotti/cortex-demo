@@ -9,7 +9,8 @@ import {
   Stethoscope,
 } from 'lucide-react'
 
-import { useAtendimentoAtivo } from '@/lib/atendimento-compartilhado'
+import { useAtendimentoAtivo, useNotificacaoAtendimento } from '@/lib/atendimento-compartilhado'
+import { SolicitacaoAtendimento } from './solicitacao-atendimento'
 
 const HISTORICO = [
   { data: '12/08/2026', titulo: 'Consulta de rotina', responsavel: 'Dra. Ana Souza' },
@@ -38,6 +39,21 @@ const STATUS_TEXTO: Record<string, { titulo: string; descricao: string; cor: str
 export function AbaAtendimento() {
   const atendimento = useAtendimentoAtivo()
   const [mostrarHistorico, setMostrarHistorico] = useState(false)
+  const [solicitacaoPendente, setSolicitacaoPendente] = useState<ReturnType<typeof useAtendimentoAtivo> | null>(null)
+
+  useNotificacaoAtendimento((novoAtendimento) => {
+    if (novoAtendimento.status === 'AGUARDANDO') {
+      setSolicitacaoPendente(novoAtendimento)
+    }
+  })
+
+  const fecharSolicitacao = () => setSolicitacaoPendente(null)
+  const aceitarSolicitacao = () => {
+    setSolicitacaoPendente(null)
+  }
+  const recusarSolicitacao = () => {
+    setSolicitacaoPendente(null)
+  }
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-100">
@@ -125,6 +141,13 @@ export function AbaAtendimento() {
             ))}
           </div>
         )}
+
+        <SolicitacaoAtendimento
+          atendimento={solicitacaoPendente}
+          onAceitar={aceitarSolicitacao}
+          onRecusar={recusarSolicitacao}
+          onFechar={fecharSolicitacao}
+        />
       </div>
     </div>
   )

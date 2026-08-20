@@ -119,7 +119,7 @@ export function PainelAtendimentos() {
 
       <ModalAgendamento
         ticket={ticketEmAgendamento}
-        onConfirmar={(data, horario) => {
+        onConfirmar={(_data, _horario) => {
           if (ticketEmAgendamento) {
             const atual = ticketEmAgendamento
             setTicketStatus(atual.id, 'FINISHED')

@@ -32,7 +32,6 @@ export function MockQrCode({ conteudo, size = 224 }: { conteudo?: string; size?:
       className="flex size-56 items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3"
     >
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="QR Code" className="size-full" />
       ) : (
         <div className="size-full animate-pulse rounded-lg bg-neutral-100" />
