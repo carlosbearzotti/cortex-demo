@@ -1,6 +1,8 @@
 'use client'
 
 import { Activity, Bell, Dumbbell, Pill, Thermometer } from 'lucide-react'
+import { useAtendimentoAcao } from '@/lib/atendimento-compartilhado'
+import { BotaoAtendimentoAtivo } from './botao-atendimento-ativo'
 
 const EVENTOS = [
   {
@@ -41,6 +43,8 @@ const EVENTOS = [
 ]
 
 export function AbaAgenda() {
+  const { atendimento, abrirMeet } = useAtendimentoAcao()
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-100">
       <div className="bg-[#31587F] px-4 pb-5 pt-3 text-white">
@@ -49,6 +53,10 @@ export function AbaAgenda() {
       </div>
 
       <div className="flex flex-col gap-3 px-4 py-4">
+        {atendimento && (
+          <BotaoAtendimentoAtivo atendimento={atendimento} onClick={abrirMeet} compacto />
+        )}
+
         {EVENTOS.map(({ hora, titulo, descricao, icone: Icone, cor }) => (
           <div
             key={hora}

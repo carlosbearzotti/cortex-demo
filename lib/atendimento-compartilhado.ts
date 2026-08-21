@@ -73,6 +73,19 @@ export function useAtendimentoAtivo() {
   return dado
 }
 
+export function useAtendimentoAcao() {
+  const atendimento = useAtendimentoAtivo()
+
+  const abrirMeet = useCallback(() => {
+    window.open('https://meet.google.com/new', '_blank', 'width=1024,height=768,noopener,noreferrer')
+    if (atendimento?.status === 'AGUARDANDO') {
+      gravarAtendimentoAtivo({ ...atendimento, status: 'EM_ANDAMENTO', atualizadoEm: Date.now() })
+    }
+  }, [atendimento])
+
+  return { atendimento, abrirMeet }
+}
+
 export function useNotificacaoAtendimento(
   onNovaSolicitacao: (atendimento: AtendimentoAtivo) => void
 ) {
