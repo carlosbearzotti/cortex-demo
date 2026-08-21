@@ -13,6 +13,7 @@ interface ResumoAlteracoesModalProps {
   data: string
   alteracoes: Alteracao[]
   resumo?: string
+  profissional?: string
   onFechar: () => void
 }
 
@@ -31,6 +32,7 @@ export function ResumoAlteracoesModal({
   data,
   alteracoes,
   resumo,
+  profissional,
   onFechar,
 }: ResumoAlteracoesModalProps) {
   useEffect(() => {
@@ -54,15 +56,18 @@ export function ResumoAlteracoesModal({
     >
       <div aria-hidden="true" onClick={onFechar} className="absolute inset-0 bg-black/40" />
       <div className="relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-bold text-neutral-900">Resumo do atendimento</h2>
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex h-6 items-center rounded px-3 text-sm font-medium bg-[#DBEFC3] text-[#1D6F00]">
-              {tipo}
-            </span>
-            <span className="text-sm text-neutral-400">{data}</span>
+<div className="flex items-center justify-between gap-4">
+            <h2 className="text-lg font-bold text-neutral-900">Resumo do atendimento</h2>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="inline-flex h-6 items-center rounded px-3 text-sm font-medium bg-[#DBEFC3] text-[#1D6F00]">
+                {tipo}
+              </span>
+              <span className="text-sm text-neutral-400">{data}</span>
+            </div>
           </div>
-        </div>
+          {profissional && (
+            <p className="mt-1 text-xs font-medium text-neutral-500">{profissional}</p>
+          )}
 
         <div className="mt-4 flex flex-1 flex-col gap-4 overflow-y-auto pr-1">
           {resumo ? (

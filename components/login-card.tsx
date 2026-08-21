@@ -1,9 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2, Plus } from "lucide-react";
 import { MockQrCode } from "@/components/ui/mock-qrcode";
+import {
+  CHAVE_CREDENCIAL,
+  lerCredencial,
+  limparCredencial,
+} from "@/lib/credencial";
+import type { CredencialPayload } from "@/lib/credencial";
+import { gravarAtendimentoAtivo } from "@/lib/atendimento-compartilhado";
 
 export function LoginCard() {
   const router = useRouter();
@@ -26,7 +33,55 @@ export function LoginCard() {
     router.push("/atendimentos");
   }
 
+  useEffect(() => {
+    if (view !== "qr") return;
+    const pendente = lerCredencial();
+    if (pendente?.autorizado) {
+      limparCredencial();
+      gravarAtendimentoAtivo({
+        ticketId: `qr-${Date.now()}`,
+        paciente: pendente.paciente,
+        tipo: "ONLINE_CARE",
+        rotulo: "Atendimento online",
+        status: "AGUARDANDO",
+        atualizadoEm: Date.now(),
+      });
+      startLogin(irParaAtendimentos);
+      return;
+    }
+    const aoReceber = (e: StorageEvent) => {
+      if (e.key !== CHAVE_CREDENCIAL || e.newValue == null) return;
+      let payload: CredencialPayload | null = null;
+      try {
+        payload = JSON.parse(e.newValue) as CredencialPayload;
+      } catch {
+        return;
+      }
+      if (!payload?.autorizado) return;
+      limparCredencial();
+      gravarAtendimentoAtivo({
+        ticketId: `qr-${Date.now()}`,
+        paciente: payload.paciente,
+        tipo: "ONLINE_CARE",
+        rotulo: "Atendimento online",
+        status: "AGUARDANDO",
+        atualizadoEm: Date.now(),
+      });
+      startLogin(irParaAtendimentos);
+    };
+    window.addEventListener("storage", aoReceber);
+    return () => window.removeEventListener("storage", aoReceber);
+  }, [view]);
+
   if (view === "qr") {
+    const urlQrLogin = `${window.location.origin}/mobile?${new URLSearchParams({
+      direto: "1",
+      papel: "medico",
+      profissional: "Dr. Carlos Almeida",
+      especialidade: "Clínico Geral",
+      documento: "CRM-SP 654321",
+      paciente: "Maria Oliveira Santos",
+    }).toString()}`;
     return (
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-neutral-900 shadow-2xl sm:p-10">
         <div className="flex flex-col items-center">
@@ -35,20 +90,20 @@ export function LoginCard() {
             <Plus className="size-4" strokeWidth={3} />
             Saúde Mental em foco
           </div>
-          <h1 className="mt-5 text-xl font-bold">Entrar com Saúde iD</h1>
+          <h1 className="mt-5 text-xl font-bold">Autorização de Acesso</h1>
 
           <p className="mt-4 text-sm text-neutral-500">
-            Use o app Saúde iD e leia o QR Code abaixo para se autenticar.
+            Peça ao paciente para escanear este QR Code com o app <strong>5G Saúde</strong> e autorizar o acesso.
           </p>
 
           <div className="mt-4 rounded-xl bg-brand-green/10 px-4 py-3 text-sm text-brand-green">
-            Se não possui credencial de acesso, entre em contato com o setor responsável.
+            O profissional aguarda autorização do paciente para acessar o prontuário.
           </div>
         </div>
 
         <div className="mt-6 flex justify-center">
           <div className="relative rounded-2xl border border-neutral-200 p-3">
-            <MockQrCode />
+            <MockQrCode conteudo={urlQrLogin} />
             {loading ? (
               <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/80">
                 <Loader2 className="size-10 animate-spin text-brand-green" />
@@ -57,12 +112,16 @@ export function LoginCard() {
               <button
                 type="button"
                 onClick={() => startLogin(irParaAtendimentos)}
-                aria-label="Simular leitura do QR Code"
+                aria-label="Simular autorização do paciente"
                 className="absolute inset-0"
               />
             )}
           </div>
         </div>
+
+        <p className="mt-3 text-xs text-neutral-500 text-center">
+          Ou use o login com e-mail e senha acima para acessar diretamente.
+        </p>
 
         <button
           type="button"
@@ -71,7 +130,7 @@ export function LoginCard() {
           className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-lime text-base font-semibold text-brand-lime-foreground transition-colors hover:brightness-95 disabled:pointer-events-none disabled:opacity-50"
         >
           <ArrowLeft className="size-5" />
-          Voltar
+          Voltar ao login
         </button>
       </div>
     );

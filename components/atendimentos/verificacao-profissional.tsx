@@ -1,13 +1,35 @@
 'use client'
 
-import { BadgeCheck, Loader2, ShieldCheck, UserCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import {
+  BadgeCheck,
+  Brain,
+  Loader2,
+  QrCode,
+  ShieldCheck,
+  Smartphone,
+  Stethoscope,
+  XCircle,
+} from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { MockQrCode } from '@/components/ui/mock-qrcode'
-import { PROFISSIONAL_MOCK, setProfissionalVerificado } from '@/lib/profissional-store'
+import {
+  CHAVE_CREDENCIAL,
+  lerCredencial,
+  limparCredencial,
+} from '@/lib/credencial'
+import type { CredencialPayload, Papel } from '@/lib/credencial'
+import {
+  getCredencial,
+  getProfissionalAtual,
+  resetarVerificacao,
+  setCredencial,
+  setPapelAtivo,
+  setProfissionalVerificado,
+} from '@/lib/profissional-store'
 
-type Fase = 'qr' | 'verificando' | 'verificado' | 'paciente'
+type Fase = 'escolha' | 'qr' | 'aguardando' | 'verificado' | 'negado'
 
 interface VerificacaoProfissionalProps {
   aberto: boolean
@@ -16,33 +38,97 @@ interface VerificacaoProfissionalProps {
   onFechar: () => void
 }
 
+const PAPEIS: { papel: Papel; rotulo: string; descricao: string; icone: typeof Stethoscope }[] = [
+  {
+    papel: 'medico',
+    rotulo: 'Médico',
+    descricao: 'Dr. Carlos Almeida · Clínico Geral',
+    icone: Stethoscope,
+  },
+  {
+    papel: 'psicologo',
+    rotulo: 'Psicólogo',
+    descricao: 'Dra. Ana Souza · Psicóloga Clínica',
+    icone: Brain,
+  },
+]
+
 export function VerificacaoProfissional({
   aberto,
   nomePaciente,
   onConfirmar,
   onFechar,
 }: VerificacaoProfissionalProps) {
-  const [fase, setFase] = useState<Fase>('qr')
+  const [fase, setFase] = useState<Fase>('escolha')
+
+  const processarCredencial = useCallback((payload: CredencialPayload) => {
+    limparCredencial()
+    if (payload.autorizado) {
+      setCredencial(payload)
+      setProfissionalVerificado()
+      setFase('verificado')
+    } else {
+      setFase('negado')
+    }
+  }, [])
 
   useEffect(() => {
     if (!aberto) return
-    setFase('qr')
+    resetarVerificacao()
+    setFase('escolha')
+    const pendente = lerCredencial()
+    if (pendente) processarCredencial(pendente)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onFechar()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [aberto, onFechar])
+  }, [aberto, onFechar, processarCredencial])
+
+  useEffect(() => {
+    if (!aberto) return
+    const aoReceber = (e: StorageEvent) => {
+      if (e.key !== CHAVE_CREDENCIAL || e.newValue == null) return
+      let payload: CredencialPayload | null = null
+      try {
+        payload = JSON.parse(e.newValue) as CredencialPayload
+      } catch {
+        return
+      }
+      processarCredencial(payload)
+    }
+    window.addEventListener('storage', aoReceber)
+    return () => window.removeEventListener('storage', aoReceber)
+  }, [aberto, processarCredencial])
+
+  useEffect(() => {
+    if (!aberto || fase !== 'verificado') return
+    const timer = window.setTimeout(() => onConfirmar(), 1600)
+    return () => window.clearTimeout(timer)
+  }, [aberto, fase, onConfirmar])
 
   if (!aberto) return null
 
-  const simularLeitura = () => {
-    setFase('verificando')
-    window.setTimeout(() => {
-      setProfissionalVerificado()
-      setFase('verificado')
-    }, 1500)
+  const abrirAppPaciente = () => {
+    window.open(
+      `${urlPopup}`,
+      'SaudeID',
+      'width=400,height=800,left=200,top=80',
+    )
+    setFase('aguardando')
   }
+
+  const credencial = getCredencial()?.profissional ?? getProfissionalAtual()
+
+  const p = getProfissionalAtual()
+  const urlPopup = `${window.location.origin}/mobile?${new URLSearchParams({
+    direto: '1',
+    papel: p.papel,
+    profissional: p.nome,
+    especialidade: p.especialidade,
+    documento: p.documento,
+    paciente: nomePaciente,
+  }).toString()}`
 
   return (
     <div
@@ -53,6 +139,43 @@ export function VerificacaoProfissional({
       <div aria-hidden="true" onClick={onFechar} className="absolute inset-0 bg-black/40" />
 
       <div className="relative w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl">
+        {fase === 'escolha' && (
+          <>
+            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#EDF4FF]">
+              <ShieldCheck className="size-6 text-[#01496A]" />
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-neutral-900">
+              Qual profissional vai realizar o atendimento?
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600">
+              Selecione o perfil de credencial que será verificado no app{' '}
+              <strong>Saúde iD</strong>.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-3">
+              {PAPEIS.map(({ papel, rotulo, descricao, icone: Icone }) => (
+                <button
+                  key={papel}
+                  type="button"
+                  onClick={() => {
+                    setPapelAtivo(papel)
+                    setFase('qr')
+                  }}
+                  className="flex items-center gap-3 rounded-xl border border-neutral-200 p-4 text-left transition-colors hover:border-[#31587F] hover:bg-[#EDF4FF]"
+                >
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#31587F]/10">
+                    <Icone className="size-5 text-[#31587F]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-neutral-900">{rotulo}</p>
+                    <p className="text-sm text-neutral-600">{descricao}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
         {fase === 'qr' && (
           <>
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#EDF4FF]">
@@ -62,38 +185,51 @@ export function VerificacaoProfissional({
               Verificação de identidade profissional
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
-              Antes de abrir o Prontuário Digital, escaneie o QR Code com o app{' '}
-              <strong>Saúde iD</strong> para confirmar que você é um profissional de saúde
-              habilitado.
+              Clique no QR Code para abrir o app <strong>Saúde iD</strong> no celular ou aponte a
+              câmera para ele. Assim que o paciente autorizar, o acesso é liberado aqui
+              automaticamente.
             </p>
 
             <div className="mt-6 flex justify-center">
-              <div className="relative rounded-2xl border border-neutral-200 p-3">
-                <MockQrCode />
-                <button
-                  type="button"
-                  onClick={simularLeitura}
-                  aria-label="Simular leitura do QR Code"
-                  className="absolute inset-0 cursor-pointer"
-                />
-              </div>
+              <button
+                type="button"
+                onClick={abrirAppPaciente}
+                aria-label="Abrir app Saúde iD para ler o QR Code"
+                className="group relative rounded-2xl border border-neutral-200 p-3 transition-colors hover:border-[#31587F]"
+              >
+                <MockQrCode conteudo={urlPopup} />
+                <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/0 transition-colors group-hover:bg-white/20" />
+              </button>
             </div>
 
-            <div className="mt-4 rounded-xl bg-brand-green/10 px-4 py-3 text-sm text-brand-green">
-              Use o app Saúde iD para autenticar sua identidade profissional.
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-brand-green/10 px-4 py-3 text-left text-sm text-brand-green">
+              <Smartphone className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Uma janela do celular será aberta para o paciente autorizar o compartilhamento da
+                credencial.
+              </span>
             </div>
           </>
         )}
 
-        {fase === 'verificando' && (
+        {fase === 'aguardando' && (
           <>
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-green/10">
               <Loader2 className="size-6 animate-spin text-brand-green" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-neutral-900">Verificando identidade...</h2>
+            <h2 className="mt-4 text-lg font-bold text-neutral-900">
+              Aguardando autorização do paciente...
+            </h2>
             <p className="mt-2 text-sm text-neutral-600">
-              Confirmando suas credenciais profissionais junto ao Saúde iD.
+              {nomePaciente} está lendo o QR Code no app <strong>Saúde iD</strong>. A credencial
+              será compartilhada automaticamente quando aprovada.
             </p>
+
+            <div className="mt-6 flex justify-end">
+              <Button variant="secondary" onClick={() => setFase('qr')}>
+                Cancelar
+              </Button>
+            </div>
           </>
         )}
 
@@ -102,67 +238,46 @@ export function VerificacaoProfissional({
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-lime/20">
               <BadgeCheck className="size-6 text-brand-green" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-neutral-900">Identidade verificada</h2>
+            <h2 className="mt-4 text-lg font-bold text-neutral-900">Acesso autorizado</h2>
             <p className="mt-2 text-sm text-neutral-600">
-              Credencial profissional confirmada com sucesso.
+              A credencial foi compartilhada pelo paciente e a identidade foi verificada.
             </p>
 
             <div className="mt-5 rounded-xl bg-neutral-100 p-4 text-left">
-              <p className="text-sm font-semibold text-neutral-900">{PROFISSIONAL_MOCK.nome}</p>
-              <p className="mt-1 text-sm text-neutral-600">{PROFISSIONAL_MOCK.especialidade}</p>
-              <p className="mt-1 text-sm font-medium text-brand-green">
-                {PROFISSIONAL_MOCK.documento}
-              </p>
+              <p className="text-sm text-neutral-600">Credencial recebida</p>
+              <p className="mt-1 text-sm font-semibold text-neutral-900">{credencial.nome}</p>
+              <p className="mt-1 text-sm text-neutral-600">{credencial.especialidade}</p>
+              <p className="mt-1 text-sm font-medium text-brand-green">{credencial.documento}</p>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3">
-              <Button variant="secondary" onClick={onFechar}>
-                Voltar
-              </Button>
-              <Button
-                className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
-                onClick={() => setFase('paciente')}
-              >
-                Continuar
-              </Button>
+            <div className="mt-6 flex items-center justify-center gap-2 text-sm text-neutral-600">
+              <Loader2 className="size-4 animate-spin" />
+              Redirecionando para o atendimento...
             </div>
           </>
         )}
 
-        {fase === 'paciente' && (
+        {fase === 'negado' && (
           <>
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#EDF4FF]">
-              <UserCheck className="size-6 text-[#01496A]" />
+            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-red-50">
+              <XCircle className="size-6 text-red-500" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-neutral-900">Autorização do paciente</h2>
+            <h2 className="mt-4 text-lg font-bold text-neutral-900">Acesso negado</h2>
             <p className="mt-2 text-sm text-neutral-600">
-              A paciente <strong>{nomePaciente}</strong> deve autorizar o acesso ao seu
-              prontuário para que o atendimento seja iniciado.
+              {nomePaciente} recusou o compartilhamento da credencial. Solicite uma nova leitura
+              do QR Code.
             </p>
-
-            <div className="mt-5 rounded-xl bg-neutral-100 p-4 text-left">
-              <p className="text-sm text-neutral-600">Credencial solicitando acesso</p>
-              <p className="mt-1 text-sm font-semibold text-neutral-900">
-                {PROFISSIONAL_MOCK.nome}
-              </p>
-              <p className="mt-1 text-sm text-neutral-600">
-                {PROFISSIONAL_MOCK.especialidade} · {PROFISSIONAL_MOCK.documento}
-              </p>
-            </div>
-
-            <div className="mt-4 rounded-xl bg-brand-green/10 px-4 py-3 text-sm text-brand-green">
-              Simule o aceite da paciente no app Saúde iD.
-            </div>
 
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="secondary" onClick={onFechar}>
-                Recusar
+                Cancelar
               </Button>
               <Button
                 className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
-                onClick={onConfirmar}
+                onClick={() => setFase('qr')}
               >
-                Aceitar
+                <QrCode className="size-4" />
+                Tentar novamente
               </Button>
             </div>
           </>

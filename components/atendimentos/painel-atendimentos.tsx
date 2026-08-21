@@ -3,17 +3,20 @@
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
-import { getTickets, setTicketAtual, subscribe } from '@/lib/atendimentos-store'
+import { gravarAtendimentoAtivo } from '@/lib/atendimento-compartilhado'
+import { addTicket, getTickets, setTicketAtual, setTicketStatus, subscribe } from '@/lib/atendimentos-store'
 import { iniciarSessao } from '@/lib/prontuario-store'
 import { PesquisaPaciente } from './pesquisa-paciente'
+import { ModalAgendamento } from './modal-agendamento'
 import { StatusColuna } from './status-coluna'
-import { Ticket } from './ticket-card'
+import { Ticket, TICKET_TYPE_CONFIG } from './ticket-card'
 import { VerificacaoProfissional } from './verificacao-profissional'
 
 export function PainelAtendimentos() {
   const router = useRouter()
   const [termoBusca, setTermoBusca] = useState('')
   const [ticketEmVerificacao, setTicketEmVerificacao] = useState<Ticket | null>(null)
+  const [ticketEmAgendamento, setTicketEmAgendamento] = useState<Ticket | null>(null)
   const dados = useSyncExternalStore(subscribe, getTickets, getTickets)
 
   const filtrados = useMemo(() => {
@@ -44,6 +47,18 @@ export function PainelAtendimentos() {
 
   const abrirTicket = (ticket: Ticket) => {
     if (ticket.status === 'TODO' || ticket.status === 'IN_PROGRESS') {
+      if (ticket.type === 'APPOINTMENT_REQUEST') {
+        setTicketEmAgendamento(ticket)
+        return
+      }
+      gravarAtendimentoAtivo({
+        ticketId: ticket.id,
+        paciente: ticket.patient,
+        tipo: ticket.type,
+        rotulo: TICKET_TYPE_CONFIG[ticket.type].label,
+        status: 'AGUARDANDO',
+        atualizadoEm: Date.now(),
+      })
       setTicketEmVerificacao(ticket)
       return
     }
@@ -51,6 +66,14 @@ export function PainelAtendimentos() {
   }
 
   const entrarNoTicket = (ticket: Ticket) => {
+    gravarAtendimentoAtivo({
+      ticketId: ticket.id,
+      paciente: ticket.patient,
+      tipo: ticket.type,
+      rotulo: TICKET_TYPE_CONFIG[ticket.type].label,
+      status: 'EM_ANDAMENTO',
+      atualizadoEm: Date.now(),
+    })
     setTicketAtual(ticket.id)
     iniciarSessao(ticket.patientId, ticket.id)
     router.push(ticket.type === 'ONLINE_CARE' ? '/atendimento-online' : '/agendamento')
@@ -92,6 +115,27 @@ export function PainelAtendimentos() {
           setTicketEmVerificacao(null)
         }}
         onFechar={() => setTicketEmVerificacao(null)}
+      />
+
+      <ModalAgendamento
+        ticket={ticketEmAgendamento}
+        onConfirmar={(_data, _horario) => {
+          if (ticketEmAgendamento) {
+            const atual = ticketEmAgendamento
+            setTicketStatus(atual.id, 'FINISHED')
+            addTicket({
+              id: `online-care-${Date.now()}`,
+              patientId: atual.patientId,
+              patient: atual.patient,
+              type: 'ONLINE_CARE',
+              status: 'TODO',
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            })
+          }
+          setTicketEmAgendamento(null)
+        }}
+        onFechar={() => setTicketEmAgendamento(null)}
       />
     </div>
   )

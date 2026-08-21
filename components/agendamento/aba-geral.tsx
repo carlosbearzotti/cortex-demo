@@ -13,6 +13,7 @@ interface Ocorrencia {
   tipo: string
   descricao: string
   data: string
+  autor?: string
   cor: { bg: string; texto: string }
 }
 
@@ -56,6 +57,7 @@ export function AbaGeral({ editavel = false }: { editavel?: boolean }) {
     tipo: 'Atendimento Online',
     descricao: resumo.observacoes || '—',
     data: resumo.data,
+    autor: resumo.profissional,
     cor: COR_ATENDIMENTO,
   }))
 
@@ -105,6 +107,9 @@ export function AbaGeral({ editavel = false }: { editavel?: boolean }) {
                   >
                     {ocorrencia.tipo}
                   </span>
+                  {ocorrencia.autor && (
+                    <p className="text-xs font-medium text-neutral-500">{ocorrencia.autor}</p>
+                  )}
                   <p className="text-sm text-neutral-600">{ocorrencia.descricao}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
@@ -132,6 +137,7 @@ export function AbaGeral({ editavel = false }: { editavel?: boolean }) {
         data={resumoSelecionado?.data ?? ''}
         alteracoes={resumoSelecionado?.alteracoes ?? []}
         resumo={resumoSelecionado?.observacoes}
+        profissional={resumoSelecionado?.profissional}
         onFechar={() => setResumoDetalhe(null)}
       />
     </div>
