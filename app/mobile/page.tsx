@@ -177,7 +177,7 @@ export default function MobilePage() {
               <input
                 type="email"
                 defaultValue="maria.santos@cpqd.com.br"
-                className="h-12 rounded-xl border border-neutral-300 bg-neutral-50 px-4 text-neutral-900 outline-none focus:border-[#31587F] focus:ring-2 focus:ring-[#31587F]/20"
+                className="h-12 rounded-xl border border-neutral-300 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-[#31587F] focus:ring-2 focus:ring-[#31587F]/20"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -186,7 +186,7 @@ export default function MobilePage() {
                 <input
                   type={senhaVisivel ? 'text' : 'password'}
                   defaultValue="123456"
-                  className="h-12 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 pr-12 text-neutral-900 outline-none focus:border-[#31587F] focus:ring-2 focus:ring-[#31587F]/20"
+                  className="h-12 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 pr-12 text-base text-neutral-900 outline-none focus:border-[#31587F] focus:ring-2 focus:ring-[#31587F]/20"
                 />
                 <button
                   type="button"

@@ -24,7 +24,7 @@ export function SolicitacaoAtendimento({
   }
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/40" onClick={onFechar}>
+    <div className="absolute inset-0 z-[1000] flex items-center justify-center p-4 bg-black/40" onClick={onFechar}>
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#FFF3D4]">
           <Stethoscope className="size-7 text-[#803301]" />

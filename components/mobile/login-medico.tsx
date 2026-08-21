@@ -75,7 +75,7 @@ export function LoginMedico({ onEntrar, onVoltar }: LoginMedicoProps) {
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 disabled={loading || lendoDigital}
-                className="h-12 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 pr-12 text-neutral-900 outline-none focus:border-[#542CC8] focus:ring-2 focus:ring-[#542CC8]/20 disabled:opacity-60"
+                className="h-12 w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 pr-12 text-base text-neutral-900 outline-none focus:border-[#542CC8] focus:ring-2 focus:ring-[#542CC8]/20 disabled:opacity-60"
               />
               <button
                 type="button"
