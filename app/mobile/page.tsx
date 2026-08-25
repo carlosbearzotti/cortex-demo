@@ -69,10 +69,13 @@ export default function MobilePage() {
   const [loginLoading, setLoginLoading] = useState(false)
   const [credencialEmDetalhe, setCredencialEmDetalhe] = useState<CredencialCarteira | null>(null)
   const [origemLeitor, setOrigemLeitor] = useState<'credenciais' | 'carteira'>('credenciais')
+  const [sessaoCredencial, setSessaoCredencial] = useState<string | null>(null)
 
   useEffect(() => {
-    const modoDireto = new URLSearchParams(window.location.search).get('direto') === '1'
+    const params = new URLSearchParams(window.location.search)
+    const modoDireto = params.get('direto') === '1'
     setModoDireto(modoDireto)
+    setSessaoCredencial(params.get('sessao'))
     setSolicitacao(lerSolicitacao())
     setFase(modoDireto ? 'pedido-prova' : 'login')
     setPronto(true)
@@ -124,6 +127,23 @@ export default function MobilePage() {
     }, 1200)
   }
 
+  async function enviarRespostaCredencial(payload: CredencialPayload) {
+    enviarCredencial(payload)
+    if (!sessaoCredencial) return
+
+    try {
+      await fetch(`/api/credenciais/sessoes/${encodeURIComponent(sessaoCredencial)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+    } catch {
+      console.warn('[SaudeID] Não foi possível enviar a credencial para a sessão do QR.')
+    }
+  }
+
   function autorizar() {
     if (!solicitacao) return
     const payload: CredencialPayload = {
@@ -132,7 +152,7 @@ export default function MobilePage() {
       paciente: solicitacao.paciente,
       enviadoEm: Date.now(),
     }
-    enviarCredencial(payload)
+    void enviarRespostaCredencial(payload)
     salvarCredencialCarteira(credencialDeProfissional(solicitacao.profissional))
     setFase('sucesso')
   }
@@ -145,7 +165,7 @@ export default function MobilePage() {
       paciente: solicitacao.paciente,
       enviadoEm: Date.now(),
     }
-    enviarCredencial(payload)
+    void enviarRespostaCredencial(payload)
     setFase('recusado')
   }
 

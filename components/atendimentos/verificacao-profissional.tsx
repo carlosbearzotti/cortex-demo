@@ -10,7 +10,7 @@ import {
   Stethoscope,
   XCircle,
 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { MockQrCode } from '@/components/ui/mock-qrcode'
@@ -28,6 +28,14 @@ import {
   setPapelAtivo,
   setProfissionalVerificado,
 } from '@/lib/profissional-store'
+
+function criarSessaoCredencial() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
 
 type Fase = 'escolha' | 'qr' | 'aguardando' | 'verificado' | 'negado'
 
@@ -60,8 +68,12 @@ export function VerificacaoProfissional({
   onFechar,
 }: VerificacaoProfissionalProps) {
   const [fase, setFase] = useState<Fase>('escolha')
+  const [sessaoCredencial, setSessaoCredencial] = useState(criarSessaoCredencial)
+  const credencialProcessadaRef = useRef(false)
 
   const processarCredencial = useCallback((payload: CredencialPayload) => {
+    if (credencialProcessadaRef.current) return
+    credencialProcessadaRef.current = true
     limparCredencial()
     if (payload.autorizado) {
       setCredencial(payload)
@@ -72,10 +84,16 @@ export function VerificacaoProfissional({
     }
   }, [])
 
+  const abrirQr = useCallback((proximo: Fase = 'qr') => {
+    credencialProcessadaRef.current = false
+    setSessaoCredencial(criarSessaoCredencial())
+    setFase(proximo)
+  }, [])
+
   useEffect(() => {
     if (!aberto) return
     resetarVerificacao()
-    setFase('escolha')
+    abrirQr('escolha')
     const pendente = lerCredencial()
     if (pendente) processarCredencial(pendente)
     const onKey = (e: KeyboardEvent) => {
@@ -83,7 +101,7 @@ export function VerificacaoProfissional({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [aberto, onFechar, processarCredencial])
+  }, [aberto, abrirQr, onFechar, processarCredencial])
 
   useEffect(() => {
     if (!aberto) return
@@ -107,6 +125,39 @@ export function VerificacaoProfissional({
     return () => window.clearTimeout(timer)
   }, [aberto, fase, onConfirmar])
 
+  useEffect(() => {
+    if (!aberto || (fase !== 'qr' && fase !== 'aguardando')) return
+
+    let ativo = true
+    let finalizado = false
+    const buscarCredencial = async () => {
+      if (finalizado) return
+      try {
+        const response = await fetch(
+          `/api/credenciais/sessoes/${encodeURIComponent(sessaoCredencial)}`,
+          { cache: 'no-store' },
+        )
+        if (!ativo || !response.ok) return
+
+        const data = (await response.json()) as { credencial: CredencialPayload | null }
+        if (!data.credencial) return
+
+        finalizado = true
+        processarCredencial(data.credencial)
+      } catch {
+        return
+      }
+    }
+
+    void buscarCredencial()
+    const interval = window.setInterval(buscarCredencial, 1000)
+
+    return () => {
+      ativo = false
+      window.clearInterval(interval)
+    }
+  }, [aberto, fase, processarCredencial, sessaoCredencial])
+
   if (!aberto) return null
 
   const abrirAppPaciente = () => {
@@ -128,6 +179,7 @@ export function VerificacaoProfissional({
     especialidade: p.especialidade,
     documento: p.documento,
     paciente: nomePaciente,
+    sessao: sessaoCredencial,
   }).toString()}`
 
   return (
@@ -159,7 +211,7 @@ export function VerificacaoProfissional({
                   type="button"
                   onClick={() => {
                     setPapelAtivo(papel)
-                    setFase('qr')
+                    abrirQr()
                   }}
                   className="flex items-center gap-3 rounded-xl border border-neutral-200 p-4 text-left transition-colors hover:border-[#31587F] hover:bg-[#EDF4FF]"
                 >
@@ -274,7 +326,7 @@ export function VerificacaoProfissional({
               </Button>
               <Button
                 className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
-                onClick={() => setFase('qr')}
+                onClick={() => abrirQr()}
               >
                 <QrCode className="size-4" />
                 Tentar novamente

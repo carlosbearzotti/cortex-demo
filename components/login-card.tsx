@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2, Plus } from "lucide-react";
 import { MockQrCode } from "@/components/ui/mock-qrcode";
 import {
@@ -12,6 +12,14 @@ import {
 import type { CredencialPayload } from "@/lib/credencial";
 import { gravarAtendimentoAtivo } from "@/lib/atendimento-compartilhado";
 
+function criarSessaoCredencial() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function LoginCard() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +28,8 @@ export function LoginCard() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState(false);
+  const [sessaoCredencial, setSessaoCredencial] = useState(criarSessaoCredencial);
+  const credencialProcessadaRef = useRef(false);
 
   function startLogin(next: () => void) {
     setLoading(true);
@@ -35,8 +45,10 @@ export function LoginCard() {
 
   useEffect(() => {
     if (view !== "qr") return;
+    credencialProcessadaRef.current = false;
     const pendente = lerCredencial();
     if (pendente?.autorizado) {
+      credencialProcessadaRef.current = true;
       limparCredencial();
       gravarAtendimentoAtivo({
         ticketId: `qr-${Date.now()}`,
@@ -57,7 +69,8 @@ export function LoginCard() {
       } catch {
         return;
       }
-      if (!payload?.autorizado) return;
+      if (!payload?.autorizado || credencialProcessadaRef.current) return;
+      credencialProcessadaRef.current = true;
       limparCredencial();
       gravarAtendimentoAtivo({
         ticketId: `qr-${Date.now()}`,
@@ -73,9 +86,52 @@ export function LoginCard() {
     return () => window.removeEventListener("storage", aoReceber);
   }, [view]);
 
+  useEffect(() => {
+    if (view !== "qr") return;
+
+    let ativo = true;
+    let finalizado = false;
+    const buscarCredencial = async () => {
+      if (finalizado || credencialProcessadaRef.current) return;
+      try {
+        const response = await fetch(
+          `/api/credenciais/sessoes/${encodeURIComponent(sessaoCredencial)}`,
+          { cache: "no-store" },
+        );
+        if (!ativo || !response.ok) return;
+
+        const data = (await response.json()) as { credencial: CredencialPayload | null };
+        if (!data.credencial?.autorizado) return;
+
+        finalizado = true;
+        credencialProcessadaRef.current = true;
+        gravarAtendimentoAtivo({
+          ticketId: `qr-${Date.now()}`,
+          paciente: data.credencial.paciente,
+          tipo: "ONLINE_CARE",
+          rotulo: "Atendimento online",
+          status: "AGUARDANDO",
+          atualizadoEm: Date.now(),
+        });
+        startLogin(irParaAtendimentos);
+      } catch {
+        return;
+      }
+    };
+
+    void buscarCredencial();
+    const interval = window.setInterval(buscarCredencial, 1000);
+
+    return () => {
+      ativo = false;
+      window.clearInterval(interval);
+    };
+  }, [sessaoCredencial, view]);
+
   if (view === "qr") {
     const urlQrLogin = `${window.location.origin}/mobile?${new URLSearchParams({
       direto: "1",
+      sessao: sessaoCredencial,
       papel: "medico",
       profissional: "Dr. Carlos Almeida",
       especialidade: "Clínico Geral",
@@ -111,7 +167,10 @@ export function LoginCard() {
             ) : (
               <button
                 type="button"
-                onClick={() => startLogin(irParaAtendimentos)}
+                onClick={() => {
+                  setSessaoCredencial(criarSessaoCredencial())
+                  startLogin(irParaAtendimentos)
+                }}
                 aria-label="Simular autorização do paciente"
                 className="absolute inset-0"
               />
