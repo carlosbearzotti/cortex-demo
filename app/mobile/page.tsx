@@ -57,7 +57,7 @@ async function lerQrDaTela(): Promise<Solicitacao | null> {
     return null
   }
 }
-
+ 
 export default function MobilePage() { 
   const [fase, setFase] = useState<Fase>('login')
   const [pronto, setPronto] = useState(false)
