@@ -26,7 +26,7 @@ export function WidgetAtendimentoOnline({
 
   return (
     <div
-      className="fixed bottom-0 right-8 z-50 w-full max-w-lg rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.15)]"
+      className="fixed inset-x-0 bottom-0 z-50 w-full rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.15)] sm:left-auto sm:right-8 sm:max-w-lg"
       style={{ zIndex: 999 }}
     >
       {/* Cabeçalho do acordeão */}
@@ -34,13 +34,13 @@ export function WidgetAtendimentoOnline({
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
-        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+        className="flex w-full items-center gap-3 px-4 py-4 text-left sm:px-5"
       >
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#D5EDF4]">
           <Clipboard className="size-6 text-[#01496A]" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-lg font-bold text-neutral-900">Atendimento online</span>
+          <span className="text-base font-bold text-neutral-900 sm:text-lg">Atendimento online</span>
           <span className="text-sm text-neutral-600">Acesse o link e realize o atendimento</span>
         </span>
         <ChevronDown
@@ -51,7 +51,7 @@ export function WidgetAtendimentoOnline({
       </button>
 
       {aberto && (
-        <div className="flex flex-col gap-4 px-5 pb-5">
+        <div className="flex max-h-[calc(100dvh-9rem)] flex-col gap-4 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1rem)] sm:px-5 sm:pb-5">
           {/* Motivo */}
           <div className="flex flex-col gap-2 rounded-xl bg-neutral-100 p-4">
             <p className="text-sm font-medium text-neutral-900">Motivo</p>
@@ -104,17 +104,17 @@ export function WidgetAtendimentoOnline({
           </div>
 
           {/* Ações */}
-          <div className="mt-2 flex justify-end gap-4">
+          <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end sm:gap-4">
             <Button
               variant="secondary"
-              className="text-neutral-600"
+              className="w-full text-neutral-600 sm:w-auto"
               onClick={() => setConfirmacaoPausa(true)}
             >
               Pausar
             </Button>
             <Button
               onClick={() => onFinalizar?.(observacoes)}
-              className="bg-brand-lime text-brand-lime-foreground hover:brightness-95"
+              className="w-full bg-brand-lime text-brand-lime-foreground hover:brightness-95 sm:w-auto"
             >
               Finalizar
             </Button>

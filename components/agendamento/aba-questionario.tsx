@@ -99,7 +99,7 @@ export function AbaQuestionario({ editavel = false }: { editavel?: boolean }) {
             editavel={editavel}
             onChange={(v) => setValor('q_pratica_atividade', v)}
           />
-          <div className="min-w-[254px] flex-1">
+          <div className="min-w-0 flex-1 sm:min-w-[254px]">
             <CampoValor
               label="Tipo da atividade e frequência"
               valor={getValor('q_tipo_atividade')}

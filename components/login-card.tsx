@@ -139,12 +139,12 @@ export function LoginCard() {
       paciente: "Maria Oliveira Santos",
     }).toString()}`;
     return (
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-neutral-900 shadow-2xl sm:p-10">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 text-center text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
         <div className="flex flex-col items-center">
-          <img src="/cpqd-logo.png" alt="CPQD" className="h-14 w-auto" />
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-1.5 text-sm font-semibold text-brand-lime-foreground">
+          <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+          <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
             <Plus className="size-4" strokeWidth={3} />
-            Saúde Mental em foco
+            <span className="truncate">Saúde Mental em foco</span>
           </div>
           <h1 className="mt-5 text-xl font-bold">Autorização de Acesso</h1>
 
@@ -158,7 +158,7 @@ export function LoginCard() {
         </div>
 
         <div className="mt-6 flex justify-center">
-          <div className="relative rounded-2xl border border-neutral-200 p-3">
+          <div className="relative max-w-full rounded-2xl border border-neutral-200 p-2 sm:p-3">
             <MockQrCode conteudo={urlQrLogin} />
             {loading ? (
               <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/80">
@@ -196,19 +196,19 @@ export function LoginCard() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl bg-white p-8 text-neutral-900 shadow-2xl sm:p-10">
+    <div className="w-full max-w-md rounded-2xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
       {/* Logo */}
       <div className="flex flex-col items-center">
-        <img src="/cpqd-logo.png" alt="CPQD" className="h-14 w-auto" />
-        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-1.5 text-sm font-semibold text-brand-lime-foreground">
+        <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+        <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
           <Plus className="size-4" strokeWidth={3} />
-          Saúde Mental em foco
+          <span className="truncate">Saúde Mental em foco</span>
         </div>
       </div>
 
       {/* Form */}
       <form
-        className="mt-8 flex flex-col gap-5"
+        className="mt-6 flex flex-col gap-4 sm:mt-8 sm:gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           if (loading) return;

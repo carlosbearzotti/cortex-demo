@@ -83,7 +83,7 @@ export function PainelAtendimentos() {
     <div>
       <PesquisaPaciente onSearch={(v) => setTermoBusca(v)} />
 
-      <div className="mt-6 flex w-full gap-2">
+      <div className="mt-6 grid w-full grid-cols-1 gap-3 lg:grid-cols-3">
         <StatusColuna
           title="Não iniciado"
           emptyMessage="Nenhum atendimento disponível"

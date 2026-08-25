@@ -52,10 +52,10 @@ export function ResumoAlteracoesModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[1100] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[1100] flex items-end justify-center p-3 sm:items-center sm:p-4"
     >
       <div aria-hidden="true" onClick={onFechar} className="absolute inset-0 bg-black/40" />
-      <div className="relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white p-6 shadow-xl">
+      <div className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col rounded-2xl bg-white p-5 shadow-xl sm:max-h-[85vh] sm:p-6">
 <div className="flex items-center justify-between gap-4">
             <h2 className="text-lg font-bold text-neutral-900">Resumo do atendimento</h2>
             <div className="flex shrink-0 items-center gap-2">

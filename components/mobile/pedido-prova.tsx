@@ -56,18 +56,18 @@ export function PedidoProva({
         </p>
       </div>
 
-      <div className="flex shrink-0 gap-3 border-t border-neutral-200 bg-white px-4 py-4">
+      <div className="flex shrink-0 flex-col gap-3 border-t border-neutral-200 bg-white px-4 py-4 pb-[max(env(safe-area-inset-bottom),1rem)] min-[360px]:flex-row">
         <button
           type="button"
           onClick={onRecusar}
-          className="h-12 flex-1 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-100"
+          className="h-12 flex-1 rounded-xl border border-neutral-300 px-3 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-100"
         >
           Recusar
         </button>
         <button
           type="button"
           onClick={onCompartilhar}
-          className="h-12 flex-1 rounded-xl bg-[#31587F] text-sm font-semibold text-white transition-colors hover:bg-[#3C78A2]"
+          className="h-12 flex-1 rounded-xl bg-[#31587F] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#3C78A2]"
         >
           Compartilhar dados
         </button>

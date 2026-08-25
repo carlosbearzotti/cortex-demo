@@ -27,11 +27,11 @@ export function ModalAgendamento({ ticket, onConfirmar, onFechar }: ModalAgendam
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[1200] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[1200] flex items-end justify-center p-3 sm:items-center sm:p-4"
     >
       <div aria-hidden="true" onClick={onFechar} className="absolute inset-0 bg-black/40" />
 
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 text-neutral-900 shadow-xl">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 text-neutral-900 shadow-xl sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-lg font-bold">Agendar atendimento</p>

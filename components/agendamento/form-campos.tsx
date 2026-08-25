@@ -22,7 +22,7 @@ export function CampoValor({
 }: CampoValorProps) {
   if (editavel && onChange) {
     return (
-      <div className="flex min-w-[254px] flex-col gap-1.5">
+      <div className="flex w-full min-w-0 flex-col gap-1.5 sm:min-w-[254px]">
         <span className="text-sm font-medium text-neutral-900">{label}</span>
         <div className="relative">
           <Input
@@ -42,7 +42,7 @@ export function CampoValor({
   }
 
   return (
-    <div className="flex min-w-[254px] flex-col gap-1.5">
+    <div className="flex w-full min-w-0 flex-col gap-1.5 sm:min-w-[254px]">
       <span className="text-sm font-medium text-neutral-900">{label}</span>
       <div
         className={cn(
@@ -78,7 +78,7 @@ export function SeletorValor({
     const opcoesCompleta =
       valor && !opcoes.includes(valor) ? [valor, ...opcoes] : opcoes
     return (
-      <div className="flex min-w-[254px] flex-col gap-1.5">
+      <div className="flex w-full min-w-0 flex-col gap-1.5 sm:min-w-[254px]">
         <span className="text-sm font-medium text-neutral-900">{label}</span>
         <div className="relative">
           <select
@@ -107,7 +107,7 @@ export function SeletorValor({
   }
 
   return (
-    <div className="flex min-w-[254px] flex-col gap-1.5">
+    <div className="flex w-full min-w-0 flex-col gap-1.5 sm:min-w-[254px]">
       <span className="text-sm font-medium text-neutral-900">{label}</span>
       <div
         className={cn(
@@ -221,7 +221,7 @@ export function CampoHorarios({ horarios, editavel, onChange }: CampoHorariosPro
     return (
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-neutral-900">Horários</span>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           {horarios.map((horario, indice) => (
             <div key={indice} className="flex items-center gap-1.5">
               <input
@@ -232,7 +232,7 @@ export function CampoHorarios({ horarios, editavel, onChange }: CampoHorariosPro
                   proximo[indice] = e.target.value
                   onChange(proximo)
                 }}
-                className="h-10 w-32 rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 outline-none transition-colors focus:border-brand-green focus:ring-2 focus:ring-brand-green/30"
+                className="h-10 w-28 rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 outline-none transition-colors focus:border-brand-green focus:ring-2 focus:ring-brand-green/30 sm:w-32"
               />
               <button
                 type="button"
@@ -260,11 +260,11 @@ export function CampoHorarios({ horarios, editavel, onChange }: CampoHorariosPro
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium text-neutral-900">Horários</span>
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-end gap-3 sm:gap-4">
         {horarios.map((horario) => (
           <div
             key={horario}
-            className="flex h-10 w-32 items-center rounded-lg border border-neutral-300 bg-neutral-100 px-3 text-sm text-neutral-900"
+            className="flex h-10 w-28 items-center rounded-lg border border-neutral-300 bg-neutral-100 px-3 text-sm text-neutral-900 sm:w-32"
           >
             {horario}
           </div>

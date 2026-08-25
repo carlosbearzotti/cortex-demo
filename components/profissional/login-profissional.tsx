@@ -41,12 +41,12 @@ export function LoginProfissional({ onEntrar, onVoltar }: LoginProfissionalProps
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl bg-white p-8 text-neutral-900 shadow-2xl sm:p-10">
+    <div className="w-full max-w-md rounded-2xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
       <div className="flex flex-col items-center">
-        <img src="/cpqd-logo.png" alt="CPQD" className="h-14 w-auto" />
-        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-1.5 text-sm font-semibold text-brand-lime-foreground">
+        <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+        <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
           <Plus className="size-4" strokeWidth={3} />
-          Saúde Mental em foco
+          <span className="truncate">Saúde Mental em foco</span>
         </div>
         <h1 className="mt-5 text-xl font-bold">Área do Profissional</h1>
         <p className="mt-1 text-center text-sm text-neutral-500">
@@ -54,7 +54,7 @@ export function LoginProfissional({ onEntrar, onVoltar }: LoginProfissionalProps
         </p>
       </div>
 
-      <form className="mt-8 flex flex-col gap-5" onSubmit={entrarComSenha}>
+      <form className="mt-6 flex flex-col gap-4 sm:mt-8 sm:gap-5" onSubmit={entrarComSenha}>
         <div className="flex flex-col gap-2">
           <label htmlFor="senha" className="text-sm font-medium text-neutral-900">
             Senha

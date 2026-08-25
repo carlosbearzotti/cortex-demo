@@ -39,28 +39,28 @@ export function InformacoesPaciente({
     .join('')
 
   return (
-    <section className="flex w-full flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm sm:flex-row sm:items-start sm:gap-8 sm:p-6">
+    <section className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 shadow-sm sm:flex-row sm:items-start sm:gap-8 sm:rounded-2xl sm:p-6">
       {/* Avatar */}
-      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-brand-green/10 text-2xl font-bold text-brand-green">
+      <div className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-brand-green/10 text-xl font-bold text-brand-green sm:size-20 sm:text-2xl">
         {iniciais || 'P'}
       </div>
 
       {/* Dados principais */}
-      <div className="flex w-full flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <h2 className="text-xl font-bold text-neutral-900">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
+            <h2 className="min-w-0 text-lg font-bold text-neutral-900 sm:text-xl">
               {nome} {idade > 0 ? `- ${idade} anos` : ''}
             </h2>
 
-            <div className="flex items-center gap-1.5 rounded-md bg-[#EDF4FF] px-2 py-1">
+            <div className="flex min-w-0 items-center gap-1.5 rounded-md bg-[#EDF4FF] px-2 py-1">
               <Phone className="size-4 text-[#01496A]" />
-              <span className="text-sm font-semibold text-[#01496A]">{telefone}</span>
+              <span className="truncate text-sm font-semibold text-[#01496A]">{telefone}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-md bg-[#EDF4FF] px-2 py-1">
+            <div className="flex min-w-0 items-center gap-1.5 rounded-md bg-[#EDF4FF] px-2 py-1">
               <Mail className="size-4 text-[#01496A]" />
-              <span className="text-sm font-semibold text-[#01496A]">{email}</span>
+              <span className="truncate text-sm font-semibold text-[#01496A]">{email}</span>
             </div>
 
             {onEditar && (
@@ -83,8 +83,8 @@ export function InformacoesPaciente({
         </div>
 
         {/* Dados secundários */}
-        <div className="flex w-full flex-wrap gap-2 overflow-hidden">
-          <div className="flex shrink-0 items-center gap-1.5 rounded-md bg-neutral-100 px-3 py-1.5 text-sm text-neutral-600">
+        <div className="flex w-full flex-wrap gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md bg-neutral-100 px-3 py-1.5 text-sm text-neutral-600">
             <span>
               Sexo: <b className="font-semibold capitalize text-neutral-900">{sexo}</b> |
             </span>

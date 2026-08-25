@@ -2,7 +2,7 @@ import { LoginCard } from "@/components/login-card";
 
 export default function Page() {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-4">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-y-auto p-3 sm:p-4">
       {/* Background image (já contém o overlay em gradiente verde) */}
       <img
         src="/background-alongamento.svg"
@@ -12,7 +12,7 @@ export default function Page() {
       />
 
       {/* Login card */}
-      <div className="relative z-10 flex w-full flex-1 items-center justify-center">
+      <div className="relative z-10 flex w-full flex-1 items-center justify-center py-4">
         <LoginCard />
       </div>
 

@@ -29,7 +29,8 @@ export function MockQrCode({ conteudo, size = 224 }: { conteudo?: string; size?:
   return (
     <div
       aria-label="QR Code"
-      className="flex size-56 items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3"
+      className="flex aspect-square w-[min(14rem,calc(100vw-5rem))] items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3"
+      style={{ maxWidth: size }}
     >
       {src ? (
         <img src={src} alt="QR Code" className="size-full" />
