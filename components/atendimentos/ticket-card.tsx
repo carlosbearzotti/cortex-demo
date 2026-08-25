@@ -57,10 +57,10 @@ export function TicketCard({ ticket, buttonText, onAcao }: TicketCardProps) {
     <article
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className="flex h-[110px] w-full flex-col justify-between rounded-lg bg-white p-4 shadow-[4px_8px_10px_rgba(0,0,0,0.05)] transition-all duration-200 hover:bg-[#EAF6FB]"
+      className="flex min-h-[110px] w-full flex-col justify-between gap-3 rounded-lg bg-white p-3 shadow-[4px_8px_10px_rgba(0,0,0,0.05)] transition-all duration-200 hover:bg-[#EAF6FB] sm:p-4"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span
             className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-xs font-medium"
             style={{ backgroundColor: config.bg, color: config.color }}
@@ -75,14 +75,14 @@ export function TicketCard({ ticket, buttonText, onAcao }: TicketCardProps) {
           )}
         </div>
 
-        {hover && buttonText && (
+        {buttonText && (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation()
               onAcao?.(ticket)
             }}
-            className="rounded-md bg-brand-green px-3 py-1 text-xs font-semibold text-white transition-colors hover:brightness-110"
+            className={`${hover ? 'sm:inline-flex' : 'sm:hidden'} inline-flex shrink-0 rounded-md bg-brand-green px-3 py-1 text-xs font-semibold text-white transition-colors hover:brightness-110`}
           >
             {buttonText}
           </button>
@@ -90,19 +90,19 @@ export function TicketCard({ ticket, buttonText, onAcao }: TicketCardProps) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
           <User className="size-4 text-neutral-500" />
-          <span className="text-sm font-semibold text-neutral-900">{ticket.patient}</span>
+          <span className="min-w-0 truncate text-sm font-semibold text-neutral-900">{ticket.patient}</span>
         </div>
 
-        <div className="flex items-center gap-3 text-sm text-neutral-900">
-          <span className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-900">
+          <span className="flex min-w-0 items-center gap-1.5">
             <Clock className="size-4 text-neutral-500" />
             {formatarData(ticket.createdAt)}
           </span>
 
           {ticket.type === 'ROUTINE_CALL' && (
-            <span className="flex items-center gap-1.5">
+            <span className="flex min-w-0 items-center gap-1.5">
               <Calendar className="size-4 text-neutral-500" />
               {formatarData(ticket.updatedAt)}
             </span>

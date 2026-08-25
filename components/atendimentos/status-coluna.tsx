@@ -16,7 +16,7 @@ export function StatusColuna({
   onAcao,
 }: StatusColunaProps) {
   return (
-    <section className="flex min-w-[250px] flex-1 flex-col gap-3 rounded-lg bg-neutral-100 p-4">
+    <section className="flex min-w-0 flex-col gap-3 rounded-lg bg-neutral-100 p-3 sm:p-4">
       <h3 className="text-sm font-bold text-neutral-700">{title}</h3>
 
       {tickets.length === 0 ? (

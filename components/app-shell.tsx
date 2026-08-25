@@ -17,16 +17,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const profissional = getProfissionalAtual()
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-neutral-100">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-white px-6">
-        <div className="flex items-center gap-3">
+    <div className="flex min-h-dvh flex-col overflow-hidden bg-neutral-100">
+      <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-white px-3 py-2 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <img src="/cpqd-logo.png" alt="CPQD" className="h-9 w-auto" />
           <span className="hidden text-sm font-semibold text-neutral-900 sm:inline">
             Saúde Mental em foco
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
           {verificado && (
             <span
               title={`${profissional.nome} · ${profissional.especialidade} · ${profissional.documento}`}
@@ -37,9 +37,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           )}
 
-          <span className="flex items-center gap-1.5 text-sm text-neutral-700">
+          <span className="flex min-w-0 items-center gap-1.5 text-sm text-neutral-700">
             <User className="size-4 text-neutral-500" />
-            {usuario}
+            <span className="max-w-24 truncate sm:max-w-none">{usuario}</span>
           </span>
           <Link
             href="/"
@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-h-0 flex-1">
         <NavegacaoLateral />
-        <div className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="min-w-0 flex-1 overflow-y-auto px-3 pb-24 pt-4 sm:px-6 md:py-6 lg:px-8">
           <div className="flex flex-col gap-6">{children}</div>
         </div>
       </div>

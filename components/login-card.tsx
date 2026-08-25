@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2, Plus } from "lucide-react";
 import { MockQrCode } from "@/components/ui/mock-qrcode";
 import {
@@ -12,6 +12,14 @@ import {
 import type { CredencialPayload } from "@/lib/credencial";
 import { gravarAtendimentoAtivo } from "@/lib/atendimento-compartilhado";
 
+function criarSessaoCredencial() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function LoginCard() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +28,8 @@ export function LoginCard() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState(false);
+  const [sessaoCredencial, setSessaoCredencial] = useState(criarSessaoCredencial);
+  const credencialProcessadaRef = useRef(false);
 
   function startLogin(next: () => void) {
     setLoading(true);
@@ -35,8 +45,10 @@ export function LoginCard() {
 
   useEffect(() => {
     if (view !== "qr") return;
+    credencialProcessadaRef.current = false;
     const pendente = lerCredencial();
     if (pendente?.autorizado) {
+      credencialProcessadaRef.current = true;
       limparCredencial();
       gravarAtendimentoAtivo({
         ticketId: `qr-${Date.now()}`,
@@ -57,7 +69,8 @@ export function LoginCard() {
       } catch {
         return;
       }
-      if (!payload?.autorizado) return;
+      if (!payload?.autorizado || credencialProcessadaRef.current) return;
+      credencialProcessadaRef.current = true;
       limparCredencial();
       gravarAtendimentoAtivo({
         ticketId: `qr-${Date.now()}`,
@@ -73,9 +86,52 @@ export function LoginCard() {
     return () => window.removeEventListener("storage", aoReceber);
   }, [view]);
 
+  useEffect(() => {
+    if (view !== "qr") return;
+
+    let ativo = true;
+    let finalizado = false;
+    const buscarCredencial = async () => {
+      if (finalizado || credencialProcessadaRef.current) return;
+      try {
+        const response = await fetch(
+          `/api/credenciais/sessoes/${encodeURIComponent(sessaoCredencial)}`,
+          { cache: "no-store" },
+        );
+        if (!ativo || !response.ok) return;
+
+        const data = (await response.json()) as { credencial: CredencialPayload | null };
+        if (!data.credencial?.autorizado) return;
+
+        finalizado = true;
+        credencialProcessadaRef.current = true;
+        gravarAtendimentoAtivo({
+          ticketId: `qr-${Date.now()}`,
+          paciente: data.credencial.paciente,
+          tipo: "ONLINE_CARE",
+          rotulo: "Atendimento online",
+          status: "AGUARDANDO",
+          atualizadoEm: Date.now(),
+        });
+        startLogin(irParaAtendimentos);
+      } catch {
+        return;
+      }
+    };
+
+    void buscarCredencial();
+    const interval = window.setInterval(buscarCredencial, 1000);
+
+    return () => {
+      ativo = false;
+      window.clearInterval(interval);
+    };
+  }, [sessaoCredencial, view]);
+
   if (view === "qr") {
     const urlQrLogin = `${window.location.origin}/mobile?${new URLSearchParams({
       direto: "1",
+      sessao: sessaoCredencial,
       papel: "medico",
       profissional: "Dr. Carlos Almeida",
       especialidade: "Clínico Geral",
@@ -83,12 +139,12 @@ export function LoginCard() {
       paciente: "Maria Oliveira Santos",
     }).toString()}`;
     return (
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-neutral-900 shadow-2xl sm:p-10">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 text-center text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
         <div className="flex flex-col items-center">
-          <img src="/cpqd-logo.png" alt="CPQD" className="h-14 w-auto" />
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-1.5 text-sm font-semibold text-brand-lime-foreground">
+          <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+          <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
             <Plus className="size-4" strokeWidth={3} />
-            Saúde Mental em foco
+            <span className="truncate">Saúde Mental em foco</span>
           </div>
           <h1 className="mt-5 text-xl font-bold">Autorização de Acesso</h1>
 
@@ -102,7 +158,7 @@ export function LoginCard() {
         </div>
 
         <div className="mt-6 flex justify-center">
-          <div className="relative rounded-2xl border border-neutral-200 p-3">
+          <div className="relative max-w-full rounded-2xl border border-neutral-200 p-2 sm:p-3">
             <MockQrCode conteudo={urlQrLogin} />
             {loading ? (
               <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/80">
@@ -111,7 +167,10 @@ export function LoginCard() {
             ) : (
               <button
                 type="button"
-                onClick={() => startLogin(irParaAtendimentos)}
+                onClick={() => {
+                  setSessaoCredencial(criarSessaoCredencial())
+                  startLogin(irParaAtendimentos)
+                }}
                 aria-label="Simular autorização do paciente"
                 className="absolute inset-0"
               />
@@ -137,19 +196,19 @@ export function LoginCard() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl bg-white p-8 text-neutral-900 shadow-2xl sm:p-10">
+    <div className="w-full max-w-md rounded-2xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
       {/* Logo */}
       <div className="flex flex-col items-center">
-        <img src="/cpqd-logo.png" alt="CPQD" className="h-14 w-auto" />
-        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-1.5 text-sm font-semibold text-brand-lime-foreground">
+        <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+        <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
           <Plus className="size-4" strokeWidth={3} />
-          Saúde Mental em foco
+          <span className="truncate">Saúde Mental em foco</span>
         </div>
       </div>
 
       {/* Form */}
       <form
-        className="mt-8 flex flex-col gap-5"
+        className="mt-6 flex flex-col gap-4 sm:mt-8 sm:gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           if (loading) return;

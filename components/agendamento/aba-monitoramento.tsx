@@ -35,14 +35,14 @@ function SecaoParametro({ titulo, ativo, editavel, onToggle, children }: SecaoPa
   return (
     <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
       <div
-        className="flex items-center gap-3 px-4 py-3"
+        className="flex items-center gap-3 px-3 py-3 sm:px-4"
         onClick={editavel ? () => onToggle(!ativo) : undefined}
       >
         <CheckBox ativo={ativo} editavel={editavel} onChange={onToggle} />
-        <span className="text-sm font-medium text-neutral-900">{titulo}</span>
+        <span className="min-w-0 text-sm font-medium text-neutral-900">{titulo}</span>
       </div>
       {ativo && (
-        <div className="flex flex-col gap-6 border-t border-neutral-200 px-4 py-4">
+        <div className="flex flex-col gap-6 border-t border-neutral-200 px-3 py-4 sm:px-4">
           {children}
         </div>
       )}
@@ -67,7 +67,7 @@ function FrequenciaMedida({
     : []
 
   return (
-    <div className="flex flex-wrap items-end gap-6">
+    <div className="flex flex-wrap items-end gap-4 sm:gap-6">
       <SeletorValor
         label="Frequência de medida"
         valor={getValor(frequenciaCampo)}
@@ -132,7 +132,7 @@ function FaixaComDoisValores({
   editavel: boolean
 }) {
   return (
-    <div className="flex flex-wrap gap-6">
+    <div className="flex flex-wrap gap-4 sm:gap-6">
       {valores.map((valor) => (
         <CampoValor
           key={valor.campo}
@@ -158,7 +158,7 @@ export function AbaMonitoramento({ editavel = false }: { editavel?: boolean }) {
         icone={Heart}
       />
 
-      <div className="flex flex-wrap items-start gap-8">
+      <div className="flex flex-wrap items-start gap-4 sm:gap-8">
         <SeletorValor
           label="Modelo da pulseira"
           valor={getValor('m_modelo_pulseira')}
@@ -172,7 +172,7 @@ export function AbaMonitoramento({ editavel = false }: { editavel?: boolean }) {
           editavel={editavel}
           onChange={(v) => setValor('m_wearable_ativo', v)}
         />
-        <Button variant="secondary" size="sm" className="mt-6 text-neutral-600">
+        <Button variant="secondary" size="sm" className="w-full text-neutral-600 sm:mt-6 sm:w-auto">
           Histórico de medições
           <Plus className="size-4" />
         </Button>

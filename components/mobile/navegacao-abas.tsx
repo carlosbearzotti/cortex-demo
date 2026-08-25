@@ -17,19 +17,19 @@ export function NavegacaoAbas({
   onChange: (aba: AbaMobile) => void
 }) {
   return (
-    <nav className="flex h-16 shrink-0 items-stretch border-t border-neutral-200 bg-white">
+    <nav className="flex min-h-16 shrink-0 items-stretch border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)]">
       {ABAS.map(({ id, rotulo, icone: Icone }) => (
         <button
           key={id}
           type="button"
           onClick={() => onChange(id)}
           aria-current={ativa === id}
-          className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+          className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors min-[360px]:text-[11px] ${
             ativa === id ? 'text-[#31587F]' : 'text-neutral-500'
           }`}
         >
           <Icone className="size-5" />
-          {rotulo}
+          <span className="max-w-full truncate">{rotulo}</span>
         </button>
       ))}
     </nav>

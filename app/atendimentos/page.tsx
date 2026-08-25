@@ -13,7 +13,7 @@ export default function AtendimentosPage() {
         </div>
       </div>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
+      <section className="rounded-xl bg-white p-3 shadow-sm sm:rounded-2xl sm:p-6">
         <PainelAtendimentos />
       </section>
     </AppShell>
