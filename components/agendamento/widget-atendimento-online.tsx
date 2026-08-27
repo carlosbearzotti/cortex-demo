@@ -82,7 +82,7 @@ export function WidgetAtendimentoOnline({
           {/* Observações */}
           <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
             <label htmlFor="observacoes-online" className="text-sm font-medium text-neutral-900">
-              Resumo do atendimento (opcional)
+              Relatorio da Sessão (opcional)
             </label>
             <Textarea
               id="observacoes-online"
