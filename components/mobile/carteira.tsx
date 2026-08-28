@@ -1,11 +1,49 @@
 'use client'
 
-import { ChevronRight, Fingerprint, LogOut, ScanLine, Stethoscope } from 'lucide-react'
+import {
+  ChevronRight,
+  ClipboardCheck,
+  Droplet,
+  FileHeart,
+  FileText,
+  Fingerprint,
+  HeartHandshake,
+  IdCard,
+  LogOut,
+  PhoneCall,
+  ScanLine,
+  Stethoscope,
+} from 'lucide-react'
 
 import {
-  listarCredenciaisCarteira,
+  listarCredenciaisPaciente,
   type CredencialCarteira,
+  type TipoCredencialCarteira,
 } from '@/lib/carteira'
+
+function getIconeCredencial(tipo: TipoCredencialCarteira) {
+  if (tipo === 'maioridade') return Fingerprint
+  if (tipo === 'receita') return FileText
+  if (tipo === 'convenio') return HeartHandshake
+  if (tipo === 'sus') return IdCard
+  if (tipo === 'resumo-clinico') return FileHeart
+  if (tipo === 'laudo-psicologico') return ClipboardCheck
+  if (tipo === 'tipo-sanguineo') return Droplet
+  if (tipo === 'emergencia') return PhoneCall
+  return Stethoscope
+}
+
+function getCorCredencial(tipo: TipoCredencialCarteira) {
+  if (tipo === 'maioridade') return 'bg-[#F7F2FE] text-[#542CC8]'
+  if (tipo === 'receita') return 'bg-[#FFF7E6] text-[#803301]'
+  if (tipo === 'convenio') return 'bg-[#E8F5E9] text-[#1D6F00]'
+  if (tipo === 'sus') return 'bg-[#E3F5FA] text-[#31587F]'
+  if (tipo === 'resumo-clinico') return 'bg-[#FFF0F3] text-[#A4123F]'
+  if (tipo === 'laudo-psicologico') return 'bg-[#EEF2FF] text-[#4338CA]'
+  if (tipo === 'tipo-sanguineo') return 'bg-[#FFE8E8] text-[#B42318]'
+  if (tipo === 'emergencia') return 'bg-[#FEF3C7] text-[#92400E]'
+  return 'bg-[#E3F5FA] text-[#31587F]'
+}
 
 interface CarteiraProps {
   onAbrir: (credencial: CredencialCarteira) => void
@@ -14,7 +52,7 @@ interface CarteiraProps {
 }
 
 export function Carteira({ onAbrir, onLerCredencial, onSair }: CarteiraProps) {
-  const credenciais = listarCredenciaisCarteira()
+  const credenciais = listarCredenciaisPaciente()
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-neutral-100">
@@ -26,7 +64,7 @@ export function Carteira({ onAbrir, onLerCredencial, onSair }: CarteiraProps) {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <div className="flex flex-col gap-3">
           {credenciais.map((credencial) => {
-            const Icone = credencial.tipo === 'maioridade' ? Fingerprint : Stethoscope
+            const Icone = getIconeCredencial(credencial.tipo)
             return (
               <button
                 key={credencial.id}
@@ -35,11 +73,9 @@ export function Carteira({ onAbrir, onLerCredencial, onSair }: CarteiraProps) {
                 className="flex w-full items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-left transition-colors hover:bg-neutral-50"
               >
                 <div
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-full ${
-                    credencial.tipo === 'maioridade'
-                      ? 'bg-[#F7F2FE] text-[#542CC8]'
-                      : 'bg-[#E3F5FA] text-[#31587F]'
-                  }`}
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-full ${getCorCredencial(
+                    credencial.tipo,
+                  )}`}
                 >
                   <Icone className="size-6" />
                 </div>

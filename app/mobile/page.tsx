@@ -17,11 +17,7 @@ import { LoginMedico } from '@/components/mobile/login-medico'
 import { MockCamera } from '@/components/mobile/mock-camera'
 import { NavegacaoAbas, type AbaMobile } from '@/components/mobile/navegacao-abas'
 import { PedidoProva } from '@/components/mobile/pedido-prova'
-import {
-  credencialDeProfissional,
-  salvarCredencialCarteira,
-  type CredencialCarteira,
-} from '@/lib/carteira'
+import { type CredencialCarteira } from '@/lib/carteira'
 import { enviarCredencial } from '@/lib/credencial'
 import type { CredencialPayload } from '@/lib/credencial'
 import { lerSolicitacao, parseSolicitacao, type Solicitacao } from '@/lib/solicitacao'
@@ -64,17 +60,21 @@ export default function MobilePage() {
   const [solicitacao, setSolicitacao] = useState<Solicitacao | null>(null)
   const [aba, setAba] = useState<AbaMobile>('agenda')
   const [modoDireto, setModoDireto] = useState(false)
+  const [fluxoCompartilhamento, setFluxoCompartilhamento] = useState(false)
   const [leituraFalhou, setLeituraFalhou] = useState(false)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [loginLoading, setLoginLoading] = useState(false)
   const [credencialEmDetalhe, setCredencialEmDetalhe] = useState<CredencialCarteira | null>(null)
   const [origemLeitor, setOrigemLeitor] = useState<'credenciais' | 'carteira'>('credenciais')
+  const [origemDetalhe, setOrigemDetalhe] = useState<'credenciais' | 'carteira'>('credenciais')
   const [sessaoCredencial, setSessaoCredencial] = useState<string | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const modoDireto = params.get('direto') === '1'
+    const compartilharDados = params.get('modo') === 'compartilhar-dados'
     setModoDireto(modoDireto)
+    setFluxoCompartilhamento(compartilharDados)
     setSessaoCredencial(params.get('sessao'))
     setSolicitacao(lerSolicitacao())
     setFase(modoDireto ? 'pedido-prova' : 'login')
@@ -114,10 +114,16 @@ export default function MobilePage() {
   useEffect(() => {
     if (fase !== 'sucesso' && fase !== 'recusado') return
     const timer = window.setTimeout(() => {
+      if (fluxoCompartilhamento) {
+        setSolicitacao(null)
+        setAba('credenciais')
+        setFase('home')
+        return
+      }
       setFase('carteira')
     }, 1600)
     return () => window.clearTimeout(timer)
-  }, [fase])
+  }, [fase, fluxoCompartilhamento])
 
   function entrar() {
     setLoginLoading(true)
@@ -125,6 +131,13 @@ export default function MobilePage() {
       setLoginLoading(false)
       setFase('consentimento')
     }, 1200)
+  }
+
+  function aceitarConsentimento() {
+    if (fluxoCompartilhamento && solicitacao) {
+      setAba('credenciais')
+    }
+    setFase('home')
   }
 
   async function enviarRespostaCredencial(payload: CredencialPayload) {
@@ -153,7 +166,6 @@ export default function MobilePage() {
       enviadoEm: Date.now(),
     }
     void enviarRespostaCredencial(payload)
-    salvarCredencialCarteira(credencialDeProfissional(solicitacao.profissional))
     setFase('sucesso')
   }
 
@@ -234,7 +246,7 @@ export default function MobilePage() {
       {fase === 'consentimento' && (
         <Consentimento
           onVoltar={() => setFase('login')}
-          onAceitar={() => setFase('home')}
+          onAceitar={aceitarConsentimento}
         />
       )}
 
@@ -254,10 +266,16 @@ export default function MobilePage() {
             {aba === 'credenciais' && (
               <AbaCredenciais
                 solicitacao={solicitacao}
+                fluxoCompartilhamento={fluxoCompartilhamento}
                 leituraFalhou={leituraFalhou}
                 onLimparAviso={() => setLeituraFalhou(false)}
                 onLerQr={() => setFase('ler-qr')}
                 onVisualizarPedido={() => setFase('pedido-prova')}
+                onAbrirCredencial={(credencial) => {
+                  setOrigemDetalhe('credenciais')
+                  setCredencialEmDetalhe(credencial)
+                  setFase('detalhe-credencial')
+                }}
               />
             )}
           </div>
@@ -291,6 +309,7 @@ export default function MobilePage() {
       {fase === 'pedido-prova' && solicitacao && (
         <PedidoProva
           solicitacao={solicitacao}
+          modo={fluxoCompartilhamento ? 'dados-paciente' : 'credencial-profissional'}
           onVoltar={
             modoDireto
               ? undefined
@@ -307,6 +326,7 @@ export default function MobilePage() {
       {fase === 'carteira' && (
         <Carteira
           onAbrir={(credencial) => {
+            setOrigemDetalhe('carteira')
             setCredencialEmDetalhe(credencial)
             setFase('detalhe-credencial')
           }}
@@ -321,7 +341,14 @@ export default function MobilePage() {
       {fase === 'detalhe-credencial' && credencialEmDetalhe && (
         <DetalheCredencial
           credencial={credencialEmDetalhe}
-          onVoltar={() => setFase('carteira')}
+          onVoltar={() => {
+            if (origemDetalhe === 'credenciais') {
+              setAba('credenciais')
+              setFase('home')
+              return
+            }
+            setFase('carteira')
+          }}
         />
       )}
 
@@ -337,9 +364,13 @@ export default function MobilePage() {
           <div className="flex size-20 items-center justify-center rounded-full bg-[#E8F5E9]">
             <CheckCircle2 className="size-10 text-[#1D6F00]" />
           </div>
-          <h2 className="mt-5 text-lg font-bold text-neutral-900">Credencial compartilhada</h2>
+          <h2 className="mt-5 text-lg font-bold text-neutral-900">
+            {fluxoCompartilhamento ? 'Dados compartilhados' : 'Credencial compartilhada'}
+          </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            O profissional já pode acessar o prontuário. Abrindo o seu app...
+            {fluxoCompartilhamento
+              ? 'O profissional já pode acessar o atendimento. Voltando para suas credenciais...'
+              : 'O profissional já pode acessar o prontuário. Abrindo o seu app...'}
           </p>
         </div>
       )}
@@ -349,9 +380,13 @@ export default function MobilePage() {
           <div className="flex size-20 items-center justify-center rounded-full bg-red-50">
             <XCircle className="size-10 text-red-500" />
           </div>
-          <h2 className="mt-5 text-lg font-bold text-neutral-900">Solicitação recusada</h2>
+          <h2 className="mt-5 text-lg font-bold text-neutral-900">
+            {fluxoCompartilhamento ? 'Compartilhamento recusado' : 'Solicitação recusada'}
+          </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            Você não autorizou o compartilhamento da credencial. Abrindo o seu app...
+            {fluxoCompartilhamento
+              ? 'Você não autorizou o compartilhamento dos dados. Voltando para suas credenciais...'
+              : 'Você não autorizou o compartilhamento da credencial. Abrindo o seu app...'}
           </p>
         </div>
       )}

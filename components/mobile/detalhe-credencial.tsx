@@ -1,8 +1,45 @@
 'use client'
 
-import { ArrowLeft, BadgeCheck, Fingerprint, ShieldCheck, Stethoscope } from 'lucide-react'
+import {
+  ArrowLeft,
+  BadgeCheck,
+  ClipboardCheck,
+  Droplet,
+  FileHeart,
+  FileText,
+  Fingerprint,
+  HeartHandshake,
+  IdCard,
+  PhoneCall,
+  ShieldCheck,
+  Stethoscope,
+} from 'lucide-react'
 
-import type { CredencialCarteira } from '@/lib/carteira'
+import type { CredencialCarteira, TipoCredencialCarteira } from '@/lib/carteira'
+
+function getIconeCredencial(tipo: TipoCredencialCarteira) {
+  if (tipo === 'maioridade') return Fingerprint
+  if (tipo === 'receita') return FileText
+  if (tipo === 'convenio') return HeartHandshake
+  if (tipo === 'sus') return IdCard
+  if (tipo === 'resumo-clinico') return FileHeart
+  if (tipo === 'laudo-psicologico') return ClipboardCheck
+  if (tipo === 'tipo-sanguineo') return Droplet
+  if (tipo === 'emergencia') return PhoneCall
+  return Stethoscope
+}
+
+function getCorCredencial(tipo: TipoCredencialCarteira) {
+  if (tipo === 'maioridade') return 'bg-[#542CC8]'
+  if (tipo === 'receita') return 'bg-[#803301]'
+  if (tipo === 'convenio') return 'bg-[#1D6F00]'
+  if (tipo === 'sus') return 'bg-[#31587F]'
+  if (tipo === 'resumo-clinico') return 'bg-[#A4123F]'
+  if (tipo === 'laudo-psicologico') return 'bg-[#4338CA]'
+  if (tipo === 'tipo-sanguineo') return 'bg-[#B42318]'
+  if (tipo === 'emergencia') return 'bg-[#92400E]'
+  return 'bg-[#31587F]'
+}
 
 interface DetalheCredencialProps {
   credencial: CredencialCarteira
@@ -10,7 +47,7 @@ interface DetalheCredencialProps {
 }
 
 export function DetalheCredencial({ credencial, onVoltar }: DetalheCredencialProps) {
-  const Icone = credencial.tipo === 'maioridade' ? Fingerprint : Stethoscope
+  const Icone = getIconeCredencial(credencial.tipo)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-neutral-100">
@@ -29,9 +66,9 @@ export function DetalheCredencial({ credencial, onVoltar }: DetalheCredencialPro
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
           <div
-            className={`flex flex-col gap-2 px-5 py-6 text-white ${
-              credencial.tipo === 'maioridade' ? 'bg-[#542CC8]' : 'bg-[#31587F]'
-            }`}
+            className={`flex flex-col gap-2 px-5 py-6 text-white ${getCorCredencial(
+              credencial.tipo,
+            )}`}
           >
             <div className="flex items-center justify-between">
               <div className="flex size-12 items-center justify-center rounded-full bg-white/15">

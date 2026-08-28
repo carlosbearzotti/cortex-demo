@@ -4,7 +4,15 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
 import { gravarAtendimentoAtivo } from '@/lib/atendimento-compartilhado'
-import { addTicket, getTickets, setTicketAtual, setTicketStatus, subscribe } from '@/lib/atendimentos-store'
+import {
+  addTicket,
+  autorizarTicket,
+  getTickets,
+  isTicketAutorizado,
+  setTicketAtual,
+  setTicketStatus,
+  subscribe,
+} from '@/lib/atendimentos-store'
 import { iniciarSessao } from '@/lib/prontuario-store'
 import { PesquisaPaciente } from './pesquisa-paciente'
 import { ModalAgendamento } from './modal-agendamento'
@@ -49,6 +57,10 @@ export function PainelAtendimentos() {
     if (ticket.status === 'TODO' || ticket.status === 'IN_PROGRESS') {
       if (ticket.type === 'APPOINTMENT_REQUEST') {
         setTicketEmAgendamento(ticket)
+        return
+      }
+      if (isTicketAutorizado(ticket.id)) {
+        entrarNoTicket(ticket)
         return
       }
       gravarAtendimentoAtivo({
@@ -111,7 +123,10 @@ export function PainelAtendimentos() {
         aberto={ticketEmVerificacao !== null}
         nomePaciente={ticketEmVerificacao?.patient ?? ''}
         onConfirmar={() => {
-          if (ticketEmVerificacao) entrarNoTicket(ticketEmVerificacao)
+          if (ticketEmVerificacao) {
+            autorizarTicket(ticketEmVerificacao.id)
+            entrarNoTicket(ticketEmVerificacao)
+          }
           setTicketEmVerificacao(null)
         }}
         onFechar={() => setTicketEmVerificacao(null)}

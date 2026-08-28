@@ -70,6 +70,7 @@ function gerarTickets(): Ticket[] {
 
 let tickets: Ticket[] = gerarTickets();
 let ticketAtualId = "ticket-agendamento";
+const ticketsAutorizados = new Set<string>();
 const ouvintes = new Set<() => void>();
 
 function notificar() {
@@ -90,6 +91,14 @@ export function getTicketAtual() {
 
 export function setTicketAtual(id: string) {
   ticketAtualId = id;
+}
+
+export function autorizarTicket(id: string) {
+  ticketsAutorizados.add(id);
+}
+
+export function isTicketAutorizado(id: string) {
+  return ticketsAutorizados.has(id);
 }
 
 export function setTicketStatus(id: string, status: TicketStatus) {

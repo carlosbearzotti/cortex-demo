@@ -8,6 +8,7 @@ import { AbaMedicamentos } from '@/components/agendamento/aba-medicamentos'
 import { AbaMonitoramento } from '@/components/agendamento/aba-monitoramento'
 import { AbaProfissionais } from '@/components/agendamento/aba-profissionais'
 import { AbaQuestionario } from '@/components/agendamento/aba-questionario'
+import { AbaRelatorioSessao } from '@/components/agendamento/aba-relatorio-sessao'
 import { AbaSaude } from '@/components/agendamento/aba-saude'
 import { AbaTarefas } from '@/components/agendamento/aba-tarefas'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs'
@@ -30,6 +31,7 @@ const ABAS = [
   { valor: 'Atendimentos periódicos', Conteudo: AbaAtendimentosPeriodicos },
   { valor: 'Profissionais', Conteudo: AbaProfissionais },
   { valor: 'Questionário', Conteudo: AbaQuestionario },
+  { valor: 'Relatório da Sessão', Conteudo: AbaRelatorioSessao },
 ]
 
 const ABAS_POR_PAPEL: Record<Papel, string[]> = {
@@ -41,7 +43,7 @@ const ABAS_POR_PAPEL: Record<Papel, string[]> = {
     'Atendimentos periódicos',
     'Medicamentos',
   ],
-  psicologo: ['Geral', 'Tarefas não farmacológicas', 'Profissionais'],
+  psicologo: ['Geral', 'Relatório da Sessão', 'Tarefas não farmacológicas', 'Profissionais'],
 }
 
 interface PlanoCuidadoTabsProps {
@@ -54,9 +56,7 @@ export function PlanoCuidadoTabs({ editavel = false }: PlanoCuidadoTabsProps) {
     getPapelAtivo,
     getPapelAtivo,
   )
-  const abasVisiveis = editavel
-    ? ABAS
-    : ABAS.filter((aba) => ABAS_POR_PAPEL[papel].includes(aba.valor))
+  const abasVisiveis = ABAS.filter((aba) => ABAS_POR_PAPEL[papel].includes(aba.valor))
   const [activeTab, setActiveTab] = useState(abasVisiveis[0].valor)
   useProntuario()
   const abasAlteradas = getAbasAlteradas()

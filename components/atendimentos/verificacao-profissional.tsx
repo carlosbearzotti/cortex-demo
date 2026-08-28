@@ -37,7 +37,14 @@ function criarSessaoCredencial() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
-type Fase = 'escolha' | 'qr' | 'aguardando' | 'verificado' | 'negado'
+type Fase =
+  | 'escolha'
+  | 'qr'
+  | 'aguardando'
+  | 'qr-paciente'
+  | 'aguardando-paciente'
+  | 'verificado'
+  | 'negado'
 
 interface VerificacaoProfissionalProps {
   aberto: boolean
@@ -69,7 +76,9 @@ export function VerificacaoProfissional({
 }: VerificacaoProfissionalProps) {
   const [fase, setFase] = useState<Fase>('escolha')
   const [sessaoCredencial, setSessaoCredencial] = useState(criarSessaoCredencial)
+  const [sessaoPaciente, setSessaoPaciente] = useState(criarSessaoCredencial)
   const credencialProcessadaRef = useRef(false)
+  const compartilhamentoProcessadoRef = useRef(false)
 
   const processarCredencial = useCallback((payload: CredencialPayload) => {
     if (credencialProcessadaRef.current) return
@@ -77,6 +86,19 @@ export function VerificacaoProfissional({
     limparCredencial()
     if (payload.autorizado) {
       setCredencial(payload)
+      compartilhamentoProcessadoRef.current = false
+      setSessaoPaciente(criarSessaoCredencial())
+      setFase('qr-paciente')
+    } else {
+      setFase('negado')
+    }
+  }, [])
+
+  const processarCompartilhamentoPaciente = useCallback((payload: CredencialPayload) => {
+    if (compartilhamentoProcessadoRef.current) return
+    compartilhamentoProcessadoRef.current = true
+    limparCredencial()
+    if (payload.autorizado) {
       setProfissionalVerificado()
       setFase('verificado')
     } else {
@@ -86,7 +108,9 @@ export function VerificacaoProfissional({
 
   const abrirQr = useCallback((proximo: Fase = 'qr') => {
     credencialProcessadaRef.current = false
+    compartilhamentoProcessadoRef.current = false
     setSessaoCredencial(criarSessaoCredencial())
+    setSessaoPaciente(criarSessaoCredencial())
     setFase(proximo)
   }, [])
 
@@ -113,11 +137,15 @@ export function VerificacaoProfissional({
       } catch {
         return
       }
+      if (fase === 'qr-paciente' || fase === 'aguardando-paciente') {
+        processarCompartilhamentoPaciente(payload)
+        return
+      }
       processarCredencial(payload)
     }
     window.addEventListener('storage', aoReceber)
     return () => window.removeEventListener('storage', aoReceber)
-  }, [aberto, processarCredencial])
+  }, [aberto, fase, processarCompartilhamentoPaciente, processarCredencial])
 
   useEffect(() => {
     if (!aberto || fase !== 'verificado') return
@@ -126,7 +154,20 @@ export function VerificacaoProfissional({
   }, [aberto, fase, onConfirmar])
 
   useEffect(() => {
-    if (!aberto || (fase !== 'qr' && fase !== 'aguardando')) return
+    if (
+      !aberto ||
+      (fase !== 'qr' &&
+        fase !== 'aguardando' &&
+        fase !== 'qr-paciente' &&
+        fase !== 'aguardando-paciente')
+    ) {
+      return
+    }
+
+    const sessaoAtual =
+      fase === 'qr-paciente' || fase === 'aguardando-paciente'
+        ? sessaoPaciente
+        : sessaoCredencial
 
     let ativo = true
     let finalizado = false
@@ -134,7 +175,7 @@ export function VerificacaoProfissional({
       if (finalizado) return
       try {
         const response = await fetch(
-          `/api/credenciais/sessoes/${encodeURIComponent(sessaoCredencial)}`,
+          `/api/credenciais/sessoes/${encodeURIComponent(sessaoAtual)}`,
           { cache: 'no-store' },
         )
         if (!ativo || !response.ok) return
@@ -143,6 +184,10 @@ export function VerificacaoProfissional({
         if (!data.credencial) return
 
         finalizado = true
+        if (fase === 'qr-paciente' || fase === 'aguardando-paciente') {
+          processarCompartilhamentoPaciente(data.credencial)
+          return
+        }
         processarCredencial(data.credencial)
       } catch {
         return
@@ -156,7 +201,14 @@ export function VerificacaoProfissional({
       ativo = false
       window.clearInterval(interval)
     }
-  }, [aberto, fase, processarCredencial, sessaoCredencial])
+  }, [
+    aberto,
+    fase,
+    processarCompartilhamentoPaciente,
+    processarCredencial,
+    sessaoCredencial,
+    sessaoPaciente,
+  ])
 
   if (!aberto) return null
 
@@ -169,17 +221,37 @@ export function VerificacaoProfissional({
     setFase('aguardando')
   }
 
+  const abrirCompartilhamentoPaciente = () => {
+    window.open(
+      `${urlCompartilhamentoPaciente}`,
+      'SaudeIDPaciente',
+      'width=400,height=800,left=640,top=80',
+    )
+    setFase('aguardando-paciente')
+  }
+
   const credencial = getCredencial()?.profissional ?? getProfissionalAtual()
 
   const p = getProfissionalAtual()
   const urlPopup = `${window.location.origin}/mobile?${new URLSearchParams({
     direto: '1',
+    modo: 'credencial-profissional',
     papel: p.papel,
     profissional: p.nome,
     especialidade: p.especialidade,
     documento: p.documento,
     paciente: nomePaciente,
     sessao: sessaoCredencial,
+  }).toString()}`
+
+  const urlCompartilhamentoPaciente = `${window.location.origin}/mobile?${new URLSearchParams({
+    modo: 'compartilhar-dados',
+    papel: p.papel,
+    profissional: p.nome,
+    especialidade: p.especialidade,
+    documento: p.documento,
+    paciente: nomePaciente,
+    sessao: sessaoPaciente,
   }).toString()}`
 
   return (
@@ -238,8 +310,8 @@ export function VerificacaoProfissional({
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
               Clique no QR Code para abrir o app <strong>Saúde iD</strong> no celular ou aponte a
-              câmera para ele. Assim que o paciente autorizar, o acesso é liberado aqui
-              automaticamente.
+              câmera para ele. Assim que a credencial profissional for aprovada, será solicitado o
+              compartilhamento dos dados do paciente.
             </p>
 
             <div className="mt-6 flex justify-center">
@@ -257,8 +329,7 @@ export function VerificacaoProfissional({
             <div className="mt-4 flex items-start gap-2 rounded-xl bg-brand-green/10 px-4 py-3 text-left text-sm text-brand-green">
               <Smartphone className="mt-0.5 size-4 shrink-0" />
               <span>
-                Uma janela do celular será aberta para o paciente autorizar o compartilhamento da
-                credencial.
+                Uma janela do celular será aberta para aceitar a credencial do profissional.
               </span>
             </div>
           </>
@@ -270,15 +341,77 @@ export function VerificacaoProfissional({
               <Loader2 className="size-6 animate-spin text-brand-green" />
             </div>
             <h2 className="mt-4 text-lg font-bold text-neutral-900">
-              Aguardando autorização do paciente...
+              Aguardando credencial profissional...
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
-              {nomePaciente} está lendo o QR Code no app <strong>Saúde iD</strong>. A credencial
-              será compartilhada automaticamente quando aprovada.
+              A credencial do profissional está sendo validada no app <strong>Saúde iD</strong>.
+              Depois da aprovação, será exibido o QR Code do paciente.
             </p>
 
             <div className="mt-6 flex justify-end">
               <Button variant="secondary" onClick={() => setFase('qr')}>
+                Cancelar
+              </Button>
+            </div>
+          </>
+        )}
+
+        {fase === 'qr-paciente' && (
+          <>
+            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#F7F2FE]">
+              <QrCode className="size-6 text-[#542CC8]" />
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-neutral-900">
+              Autorizar dados do paciente
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600">
+              Peça ao paciente para escanear este QR Code, fazer login no app e compartilhar os
+              dados. O atendimento só será liberado depois dessa autorização.
+            </p>
+
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={abrirCompartilhamentoPaciente}
+                aria-label="Abrir app Saúde iD para autorização do paciente"
+                className="group relative rounded-2xl border border-neutral-200 p-3 transition-colors hover:border-[#542CC8]"
+              >
+                <MockQrCode conteudo={urlCompartilhamentoPaciente} />
+                <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/0 transition-colors group-hover:bg-white/20" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#F7F2FE] px-4 py-3 text-left text-sm text-[#542CC8]">
+              <Smartphone className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Em localhost, clique no QR para abrir a simulação do mobile. No uso real, o paciente
+                escaneia pelo celular.
+              </span>
+            </div>
+          </>
+        )}
+
+        {fase === 'aguardando-paciente' && (
+          <>
+            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-green/10">
+              <Loader2 className="size-6 animate-spin text-brand-green" />
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-neutral-900">
+              Aguardando compartilhamento do paciente...
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600">
+              {nomePaciente} precisa fazer login no app, abrir credenciais e aceitar o
+              compartilhamento dos dados.
+            </p>
+
+            <div className="mt-6 flex justify-center">
+              <div className="rounded-2xl border border-neutral-200 p-3">
+                <MockQrCode conteudo={urlCompartilhamentoPaciente} />
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <Button variant="secondary" onClick={() => setFase('qr-paciente')}>
                 Cancelar
               </Button>
             </div>
