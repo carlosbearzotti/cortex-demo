@@ -80,7 +80,7 @@ export function WidgetAtendimentoOnline({
             <Share className="size-4" />
             Acessar sala virtual
           </Button>
-
+ 
           {/* Observações */}
           <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
             <label htmlFor="observacoes-online" className="text-sm font-medium text-neutral-900">
