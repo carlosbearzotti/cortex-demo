@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   ChevronRight,
+  FileText,
   Fingerprint,
   LogOut,
   ShieldCheck,
@@ -11,18 +12,18 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
-import { listarCredenciaisCarteira, type CredencialCarteira } from '@/lib/carteira'
+import { listarCredenciaisProfissional, type CredencialCarteira } from '@/lib/carteira'
 
 interface CarteiraProfissionalProps {
   onSair: () => void
 }
 
 export function CarteiraProfissional({ onSair }: CarteiraProfissionalProps) {
-  const credenciais = listarCredenciaisCarteira()
+  const credenciais = listarCredenciaisProfissional()
   const [selecionada, setSelecionada] = useState<CredencialCarteira | null>(null)
 
   if (selecionada) {
-    const Icone = selecionada.tipo === 'maioridade' ? Fingerprint : Stethoscope
+    const Icone = selecionada.tipo === 'maioridade' ? Fingerprint : selecionada.tipo === 'receita' ? FileText : Stethoscope
     return (
       <div className="w-full max-w-lg rounded-2xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-8">
         <div className="flex items-center gap-2">
@@ -40,7 +41,7 @@ export function CarteiraProfissional({ onSair }: CarteiraProfissionalProps) {
         <div className="mt-5 overflow-hidden rounded-2xl border border-neutral-200">
           <div
             className={`flex flex-col gap-2 px-6 py-7 text-white ${
-              selecionada.tipo === 'maioridade' ? 'bg-[#542CC8]' : 'bg-[#31587F]'
+              selecionada.tipo === 'maioridade' ? 'bg-[#542CC8]' : selecionada.tipo === 'receita' ? 'bg-[#803301]' : 'bg-[#31587F]'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -98,7 +99,7 @@ export function CarteiraProfissional({ onSair }: CarteiraProfissionalProps) {
 
       <div className="mt-5 flex flex-col gap-3">
         {credenciais.map((credencial) => {
-          const Icone = credencial.tipo === 'maioridade' ? Fingerprint : Stethoscope
+          const Icone = credencial.tipo === 'maioridade' ? Fingerprint : credencial.tipo === 'receita' ? FileText : Stethoscope
           return (
             <button
               key={credencial.id}
@@ -110,7 +111,9 @@ export function CarteiraProfissional({ onSair }: CarteiraProfissionalProps) {
                 className={`flex size-12 shrink-0 items-center justify-center rounded-full ${
                   credencial.tipo === 'maioridade'
                     ? 'bg-[#F7F2FE] text-[#542CC8]'
-                    : 'bg-[#E3F5FA] text-[#31587F]'
+                    : credencial.tipo === 'receita'
+                      ? 'bg-[#FFF7E6] text-[#803301]'
+                      : 'bg-[#E3F5FA] text-[#31587F]'
                 }`}
               >
                 <Icone className="size-6" />

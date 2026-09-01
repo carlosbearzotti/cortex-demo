@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, CalendarPlus, ClipboardList } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarPlus, ClipboardList, MonitorPlay } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 const ITENS = [
   { rotulo: 'Atendimentos', caminho: '/atendimentos', Icone: ClipboardList },
   { rotulo: 'Agendamento', caminho: '/agendamento', Icone: CalendarPlus },
+  { rotulo: 'Apresentação', caminho: '/apresentacao', Icone: MonitorPlay },
 ]
 
 export function NavegacaoLateral() {

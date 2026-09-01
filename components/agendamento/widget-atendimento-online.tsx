@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Clipboard, Info, Share } from 'lucide-react'
+import { ChevronDown, Clipboard, FileText, Info, Share } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ interface WidgetAtendimentoOnlineProps {
   link?: string
   onPausar?: () => void
   onFinalizar?: (observacoes: string) => void
+  onGerarLaudo?: () => void
 }
 
 export function WidgetAtendimentoOnline({
@@ -19,6 +20,7 @@ export function WidgetAtendimentoOnline({
   link,
   onPausar,
   onFinalizar,
+  onGerarLaudo,
 }: WidgetAtendimentoOnlineProps) {
   const [aberto, setAberto] = useState(false)
   const [observacoes, setObservacoes] = useState('')
@@ -78,7 +80,7 @@ export function WidgetAtendimentoOnline({
             <Share className="size-4" />
             Acessar sala virtual
           </Button>
-
+ 
           {/* Observações */}
           <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
             <label htmlFor="observacoes-online" className="text-sm font-medium text-neutral-900">
@@ -112,6 +114,16 @@ export function WidgetAtendimentoOnline({
             >
               Pausar
             </Button>
+            {onGerarLaudo && (
+              <Button
+                variant="secondary"
+                className="w-full bg-[#FCE7F3] text-[#9D174D] hover:bg-[#F9D5E5] sm:w-auto"
+                onClick={onGerarLaudo}
+              >
+                <FileText className="size-4" />
+                Gerar Laudo
+              </Button>
+            )}
             <Button
               onClick={() => onFinalizar?.(observacoes)}
               className="w-full bg-brand-lime text-brand-lime-foreground hover:brightness-95 sm:w-auto"

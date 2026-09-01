@@ -13,6 +13,15 @@ export interface Alteracao {
   quando: number
 }
 
+export interface LaudoPsicologico {
+  motivo: string
+  observacoesClinicas: string
+  diagnosticoCid: string
+  conduta: string
+  data: string
+  assinaturaProfissional: string
+}
+
 export interface ResumoAtendimento {
   id: string
   tipo: string
@@ -22,6 +31,7 @@ export interface ResumoAtendimento {
   profissional?: string
   papel?: string
   criadoEm: number
+  laudo?: LaudoPsicologico
 }
 
 export interface MedicamentoItem {
@@ -538,6 +548,7 @@ export function iniciarSessao(patientId: string, ticketId: string) {
 export function finalizarSessao(
   observacoes = '',
   tipo = 'Atendimento online',
+  laudo?: LaudoPsicologico,
 ): ResumoAtendimento | null {
   const estado = estadoAtivo()
   const profissional = getProfissionalAtual()
@@ -550,6 +561,7 @@ export function finalizarSessao(
     profissional: `${profissional.nome} · ${profissional.especialidade}`,
     papel: profissional.papel,
     criadoEm: Date.now(),
+    ...(laudo ? { laudo } : {}),
   }
   estado.resumos = [...estado.resumos, resumo]
   alteracoesSessao = []
