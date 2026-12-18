@@ -102,7 +102,7 @@ const CREDENCIAL_RESUMO_CLINICO: CredencialCarteira = {
   tipo: "resumo-clinico",
   titulo: "Resumo Clínico",
   subtitulo: "Condições e alertas autorizados",
-  emissor: "5G Saúde · CPQD",
+  emissor: "5G Saúde · Cortex",
   emitidaEm: "28/08/2026",
   validade: "Atualizado hoje",
   dados: [

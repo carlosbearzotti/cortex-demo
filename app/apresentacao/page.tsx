@@ -13,13 +13,13 @@ export default function ApresentacaoPage() {
       />
 
       <div className="relative z-10 flex w-full max-w-2xl flex-col items-center gap-8 py-8">
-        <img src="/cpqd-logo.png" alt="CPQD" className="h-10 w-auto sm:h-12" />
+        <img src="/cortex-logo.svg" alt="Cortex" className="h-10 w-auto sm:h-12" />
 
         <QrApresentacao />
 
         <div className="mt-4 text-center">
           <p className="text-xs text-neutral-400">
-            CPQD · Saúde Mental em foco · Demonstração
+            Cortex · Saúde Mental em foco · Demonstração
           </p>
         </div>
       </div>

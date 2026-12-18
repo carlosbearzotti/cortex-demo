@@ -9,8 +9,8 @@ const nunitoSans = Nunito_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'CPQD - Saúde Mental em foco',
-  description: 'Acesse a plataforma Saúde Mental em foco da CPQD',
+  title: 'Cortex - Saúde Mental em foco (protótipo)',
+  description: 'Protótipo acadêmico de plataforma de saúde mental, com dados fictícios.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -45,6 +45,12 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${nunitoSans.variable} light bg-background`}>
       <body className="font-sans antialiased">
         {children}
+        <div
+          role="note"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] bg-neutral-900/90 px-3 py-1.5 text-center text-xs text-white"
+        >
+          Protótipo acadêmico com dados fictícios. Não é um serviço oficial.
+        </div>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

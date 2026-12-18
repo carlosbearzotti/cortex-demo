@@ -141,7 +141,7 @@ export function LoginCard() {
     return (
       <div className="w-full max-w-md rounded-2xl bg-white p-5 text-center text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
         <div className="flex flex-col items-center">
-          <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+          <img src="/cortex-logo.svg" alt="Cortex" className="h-12 w-auto sm:h-14" />
           <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
             <Plus className="size-4" strokeWidth={3} />
             <span className="truncate">Saúde Mental em foco</span>
@@ -199,7 +199,7 @@ export function LoginCard() {
     <div className="w-full max-w-md rounded-2xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-8 lg:p-10">
       {/* Logo */}
       <div className="flex flex-col items-center">
-        <img src="/cpqd-logo.png" alt="CPQD" className="h-12 w-auto sm:h-14" />
+        <img src="/cortex-logo.svg" alt="Cortex" className="h-12 w-auto sm:h-14" />
         <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-lime px-3 py-1.5 text-sm font-semibold text-brand-lime-foreground sm:px-4">
           <Plus className="size-4" strokeWidth={3} />
           <span className="truncate">Saúde Mental em foco</span>

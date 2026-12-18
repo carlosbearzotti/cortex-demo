@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col overflow-hidden bg-neutral-100">
       <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-white px-3 py-2 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <img src="/cpqd-logo.png" alt="CPQD" className="h-9 w-auto" />
+          <img src="/cortex-logo.svg" alt="Cortex" className="h-9 w-auto" />
           <span className="hidden text-sm font-semibold text-neutral-900 sm:inline">
             Saúde Mental em foco
           </span>

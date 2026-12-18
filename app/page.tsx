@@ -20,7 +20,7 @@ export default function Page() {
       <footer className="relative z-10 flex w-full items-center justify-between px-4 py-3 text-xs text-white/90 sm:text-sm">
         {/* <span>Versão 1.2.1</span>
         <span className="text-right">
-          © 2025 - Todos os direitos reservados. Distribuído por CPQD
+          © 2025 - Cortex · protótipo acadêmico
         </span> */}
       </footer>
     </main>

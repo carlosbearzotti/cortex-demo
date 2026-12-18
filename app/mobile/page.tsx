@@ -208,7 +208,7 @@ export default function MobilePage() {
               <label className="text-sm font-medium text-neutral-800">E-mail</label>
               <input
                 type="email"
-                defaultValue="maria.santos@cpqd.com.br"
+                defaultValue="maria.santos@exemplo.com.br"
                 className="h-12 rounded-xl border border-neutral-300 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-[#31587F] focus:ring-2 focus:ring-[#31587F]/20"
               />
             </div>
