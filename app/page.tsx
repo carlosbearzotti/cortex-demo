@@ -3,9 +3,9 @@ import { LoginCard } from "@/components/login-card";
 export default function Page() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-y-auto p-3 sm:p-4">
-      {/* Background image (já contém o overlay em gradiente verde) */}
+      {/* Fundo ilustrado original do projeto */}
       <img
-        src="/background-alongamento.svg"
+        src="/background-login.svg"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 size-full object-cover"

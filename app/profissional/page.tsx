@@ -11,7 +11,7 @@ export default function ProfissionalPage() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-y-auto p-3 sm:p-4">
       <img
-        src="/background-alongamento.svg"
+        src="/background-login.svg"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 size-full object-cover"

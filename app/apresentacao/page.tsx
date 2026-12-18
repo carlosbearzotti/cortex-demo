@@ -6,7 +6,7 @@ export default function ApresentacaoPage() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-y-auto p-4 sm:p-8">
       <img
-        src="/background-alongamento.svg"
+        src="/background-login.svg"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 size-full object-cover"
