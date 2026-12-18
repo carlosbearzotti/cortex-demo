@@ -12,7 +12,7 @@ export interface CredencialPayload {
   enviadoEm: number
 }
 
-export const CHAVE_CREDENCIAL = 'credencial_5gsaude'
+export const CHAVE_CREDENCIAL = 'credencial_redesaude'
 
 export function enviarCredencial(payload: CredencialPayload) {
   localStorage.setItem(CHAVE_CREDENCIAL, JSON.stringify(payload))

@@ -11,7 +11,6 @@ const nunitoSans = Nunito_Sans({
 export const metadata: Metadata = {
   title: 'Cortex - Saúde Mental em foco (protótipo)',
   description: 'Protótipo acadêmico de plataforma de saúde mental, com dados fictícios.',
-  generator: 'v0.app',
   icons: {
     icon: [
       {

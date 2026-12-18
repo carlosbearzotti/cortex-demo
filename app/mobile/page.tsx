@@ -92,7 +92,7 @@ export default function MobilePage() {
         setSolicitacao(lida)
         setLeituraFalhou(false)
         console.info(
-          `[SaudeID] QR decodificado: ${lida.profissional.nome} (${lida.profissional.documento})`,
+          `[RedeSaudeID] QR decodificado: ${lida.profissional.nome} (${lida.profissional.documento})`,
         )
         setFase('pedido-prova')
       } else {
@@ -153,7 +153,7 @@ export default function MobilePage() {
         body: JSON.stringify(payload),
       })
     } catch {
-      console.warn('[SaudeID] Não foi possível enviar a credencial para a sessão do QR.')
+      console.warn('[RedeSaudeID] Não foi possível enviar a credencial para a sessão do QR.')
     }
   }
 
@@ -197,8 +197,8 @@ export default function MobilePage() {
 
       {fase === 'login' && (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-white px-6">
-          <img src="/5gsaude-logo.png" alt="5G Saúde" className="h-16 w-auto" />
-          <h1 className="mt-3 text-xl font-bold text-neutral-900">5G Saúde</h1>
+          <img src="/rede-saude-logo.svg" alt="Rede Saúde" className="h-16 w-auto" />
+          <h1 className="mt-3 text-xl font-bold text-neutral-900">Rede Saúde</h1>
           <p className="mt-1 text-sm text-neutral-500">
             Monitoramento Remoto de Colaboradores
           </p>
@@ -253,7 +253,7 @@ export default function MobilePage() {
       {fase === 'home' && (
         <div className="flex min-h-0 flex-1 flex-col bg-neutral-100">
           <div className="flex h-14 shrink-0 items-center justify-between bg-[#31587F] px-4">
-            <img src="/5gsaude-logo.png" alt="5G Saúde" className="h-9 w-auto" />
+            <img src="/rede-saude-logo.svg" alt="Rede Saúde" className="h-9 w-auto" />
             <span className="flex size-9 items-center justify-center rounded-full bg-white/15">
               <Bell className="size-5 text-white" />
             </span>

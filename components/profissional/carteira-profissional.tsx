@@ -88,7 +88,7 @@ export function CarteiraProfissional({ onSair }: CarteiraProfissionalProps) {
       <div className="w-full max-w-lg rounded-2xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-[#542CC8]">Saúde iD</p>
+          <p className="text-sm font-semibold text-[#542CC8]">Rede Saúde ID</p>
           <p className="mt-0.5 text-xl font-bold">Minhas credenciais</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F2FE] px-3 py-1.5 text-xs font-semibold text-[#542CC8]">

@@ -16,7 +16,7 @@ Para entrar no painel, informe qualquer e-mail e senha.
 
 ## Tecnologias
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4 e shadcn/ui. A troca de credenciais entre dispositivos usa Upstash Redis quando configurado e, sem ele, memória do servidor.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4 e shadcn/ui. Não há banco de dados: o estado das telas fica no navegador (localStorage) e as sessões de credencial do QR Code ficam em cache local, na memória do servidor.
 
 ## Executando localmente
 
@@ -26,13 +26,6 @@ pnpm dev
 ```
 
 Acesse http://localhost:3000.
-
-### Variáveis de ambiente (opcionais)
-
-| Variável | Uso |
-| --- | --- |
-| `UPSTASH_REDIS_REST_URL` / `KV_REST_API_URL` | Persistência das sessões de credencial entre dispositivos |
-| `UPSTASH_REDIS_REST_TOKEN` / `KV_REST_API_TOKEN` | Token do Redis |
 
 ## Autores
 

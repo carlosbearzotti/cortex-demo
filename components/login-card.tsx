@@ -149,7 +149,7 @@ export function LoginCard() {
           <h1 className="mt-5 text-xl font-bold">Autorização de Acesso</h1>
 
           <p className="mt-4 text-sm text-neutral-500">
-            Peça ao paciente para escanear este QR Code com o app <strong>5G Saúde</strong> e autorizar o acesso.
+            Peça ao paciente para escanear este QR Code com o app <strong>Rede Saúde</strong> e autorizar o acesso.
           </p>
 
           <div className="mt-4 rounded-xl bg-brand-green/10 px-4 py-3 text-sm text-brand-green">
@@ -283,7 +283,7 @@ export function LoginCard() {
           disabled={loading}
           className="h-12 w-full rounded-lg bg-brand-green text-base font-semibold text-white transition-colors hover:brightness-110 disabled:pointer-events-none disabled:opacity-60"
         >
-          Entrar com Saúde iD
+          Entrar com Rede Saúde ID
         </button>
       </form>
     </div>

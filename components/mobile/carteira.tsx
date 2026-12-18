@@ -57,7 +57,7 @@ export function Carteira({ onAbrir, onLerCredencial, onSair }: CarteiraProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-neutral-100">
       <div className="bg-[#542CC8] px-4 pb-5 pt-3 text-white">
-        <p className="text-sm font-semibold text-white/80">Saúde iD</p>
+        <p className="text-sm font-semibold text-white/80">Rede Saúde ID</p>
         <p className="mt-0.5 text-lg font-bold">Minhas credenciais</p>
       </div>
 

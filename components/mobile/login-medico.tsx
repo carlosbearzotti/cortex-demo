@@ -59,7 +59,7 @@ export function LoginMedico({ onEntrar, onVoltar }: LoginMedicoProps) {
           <div className="flex size-16 items-center justify-center rounded-full bg-[#F7F2FE]">
             <Fingerprint className="size-8 text-[#542CC8]" />
           </div>
-          <p className="mt-4 text-sm font-semibold text-[#542CC8]">Saúde iD</p>
+          <p className="mt-4 text-sm font-semibold text-[#542CC8]">Rede Saúde ID</p>
           <h1 className="mt-1 text-lg font-bold text-neutral-900">Login do profissional</h1>
           <p className="mt-1 text-sm text-neutral-500">
             Acesse suas credenciais para continuar.

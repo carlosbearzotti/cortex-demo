@@ -13,8 +13,8 @@ export interface AtendimentoAtivo {
   atualizadoEm: number
 }
 
-export const CHAVE_ATENDIMENTO_ATIVO = 'atendimento_ativo_5gsaude'
-const CANAL_ATENDIMENTO = 'atendimento_5gsaude'
+export const CHAVE_ATENDIMENTO_ATIVO = 'atendimento_ativo_redesaude'
+const CANAL_ATENDIMENTO = 'atendimento_redesaude'
 
 let canal: BroadcastChannel | null = null
 

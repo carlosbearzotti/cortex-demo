@@ -27,8 +27,8 @@ export interface CredencialCarteira {
   dados: { rotulo: string; valor: string }[];
 }
 
-export const CHAVE_CARTEIRA_PACIENTE = "credenciais_paciente_5gsaude";
-export const CHAVE_CARTEIRA_PROFISSIONAL = "credenciais_profissional_5gsaude";
+export const CHAVE_CARTEIRA_PACIENTE = "credenciais_paciente_redesaude";
+export const CHAVE_CARTEIRA_PROFISSIONAL = "credenciais_profissional_redesaude";
 
 const CREDENCIAL_MAIORIDADE: CredencialCarteira = {
   id: "prova-maioridade",
@@ -51,7 +51,7 @@ const CREDENCIAL_RECEITA: CredencialCarteira = {
   tipo: "receita",
   titulo: "Receita Psicológica",
   subtitulo: "Ansiedonil 50mg · Dra. Ana Souza",
-  emissor: "CRP · Saúde iD",
+  emissor: "CRP · Rede Saúde ID",
   emitidaEm: "25/08/2026",
   validade: "25/09/2026",
   dados: [
@@ -65,16 +65,16 @@ const CREDENCIAL_RECEITA: CredencialCarteira = {
 };
 
 const CREDENCIAL_CONVENIO: CredencialCarteira = {
-  id: "convenio-unimed-corporativo",
+  id: "convenio-vidamais-corporativo",
   tipo: "convenio",
   titulo: "Convênio Médico",
-  subtitulo: "Unimed Saúde Corporativa · Plano Essencial",
-  emissor: "Unimed · Saúde iD",
+  subtitulo: "Vida+ Saúde Corporativa · Plano Essencial",
+  emissor: "Vida+ Saúde · Rede Saúde ID",
   emitidaEm: "01/01/2026",
   validade: "31/12/2026",
   dados: [
     { rotulo: "Titular", valor: "Maria Oliveira Santos" },
-    { rotulo: "Operadora", valor: "Unimed Saúde Corporativa" },
+    { rotulo: "Operadora", valor: "Vida+ Saúde Corporativa" },
     { rotulo: "Plano", valor: "Essencial Empresarial" },
     { rotulo: "Carteirinha", valor: "0000 1234 5678 9012" },
     { rotulo: "Abrangência", valor: "Nacional" },
@@ -82,11 +82,11 @@ const CREDENCIAL_CONVENIO: CredencialCarteira = {
 };
 
 const CREDENCIAL_SUS: CredencialCarteira = {
-  id: "cartao-sus-maria",
+  id: "cartao-saude-publica-maria",
   tipo: "sus",
-  titulo: "Cartão SUS",
+  titulo: "Cartão de Saúde Pública",
   subtitulo: "CNS 898 0012 3456 7890",
-  emissor: "Ministério da Saúde · Gov.br",
+  emissor: "Rede Saúde · Saúde Pública",
   emitidaEm: "12/03/2024",
   validade: "Válida",
   dados: [
@@ -102,7 +102,7 @@ const CREDENCIAL_RESUMO_CLINICO: CredencialCarteira = {
   tipo: "resumo-clinico",
   titulo: "Resumo Clínico",
   subtitulo: "Condições e alertas autorizados",
-  emissor: "5G Saúde · Cortex",
+  emissor: "Rede Saúde · Cortex",
   emitidaEm: "28/08/2026",
   validade: "Atualizado hoje",
   dados: [
@@ -136,7 +136,7 @@ const CREDENCIAL_EMERGENCIA: CredencialCarteira = {
   tipo: "emergencia",
   titulo: "Contato de Emergência",
   subtitulo: "Paulo Santos · esposo",
-  emissor: "Saúde iD",
+  emissor: "Rede Saúde ID",
   emitidaEm: "20/08/2026",
   validade: "Atualizada",
   dados: [
@@ -206,7 +206,7 @@ export function credencialDeProfissional(profissional: ProfissionalInfo): Creden
     tipo: "profissional",
     titulo: `Credencial de ${rotuloPapel}`,
     subtitulo: `${profissional.nome} · ${profissional.especialidade}`,
-    emissor: "CRP · Saúde iD",
+    emissor: "CRP · Rede Saúde ID",
     emitidaEm: "10/08/2026",
     validade: "10/08/2027",
     dados: [
@@ -231,7 +231,7 @@ export function credencialDeReceita(receita: {
     tipo: "receita",
     titulo: `Receita ${receita.profissional.papel === "medico" ? "Médica" : "Psicológica"}`,
     subtitulo: `${receita.medicamento} · ${receita.profissional.nome}`,
-    emissor: `${receita.profissional.papel === "medico" ? "CRM" : "CRP"} · Saúde iD`,
+    emissor: `${receita.profissional.papel === "medico" ? "CRM" : "CRP"} · Rede Saúde ID`,
     emitidaEm: receita.data,
     validade: receita.validade,
     dados: [
@@ -258,7 +258,7 @@ export function credencialDeLaudoPsicologico({
     tipo: "laudo-psicologico",
     titulo: "Laudo Psicológico",
     subtitulo: `${laudo.diagnosticoCid} · ${profissional.nome}`,
-    emissor: "CRP · Saúde iD",
+    emissor: "CRP · Rede Saúde ID",
     emitidaEm: laudo.data,
     validade: "Documento vigente",
     dados: [

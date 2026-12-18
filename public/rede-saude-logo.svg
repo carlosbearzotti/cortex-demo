@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="Rede Saúde">
+  <defs>
+    <linearGradient id="rs" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#84cc16"/>
+      <stop offset="1" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="8" width="48" height="48" rx="14" fill="url(#rs)"/>
+  <path d="M24 20h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/>
+  <text x="64" y="42" font-family="Nunito Sans, Arial, Helvetica, sans-serif" font-size="26" font-weight="800" fill="#111827">Rede Saúde</text>
+</svg>

@@ -68,7 +68,7 @@ export function AbaCredenciais({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-100">
       <div className="bg-[#542CC8] px-4 pb-5 pt-3 text-white">
-        <p className="text-sm font-semibold text-white/80">Saúde iD</p>
+        <p className="text-sm font-semibold text-white/80">Rede Saúde ID</p>
         <p className="mt-0.5 text-lg font-bold">Credenciais e autorizações</p>
       </div>
 

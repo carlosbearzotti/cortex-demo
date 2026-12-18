@@ -215,7 +215,7 @@ export function VerificacaoProfissional({
   const abrirAppPaciente = () => {
     window.open(
       `${urlPopup}`,
-      'SaudeID',
+      'RedeSaudeID',
       'width=400,height=800,left=200,top=80',
     )
     setFase('aguardando')
@@ -273,7 +273,7 @@ export function VerificacaoProfissional({
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
               Selecione o perfil de credencial que será verificado no app{' '}
-              <strong>Saúde iD</strong>.
+              <strong>Rede Saúde ID</strong>.
             </p>
 
             <div className="mt-6 flex flex-col gap-3">
@@ -309,7 +309,7 @@ export function VerificacaoProfissional({
               Verificação de identidade profissional
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
-              Clique no QR Code para abrir o app <strong>Saúde iD</strong> no celular ou aponte a
+              Clique no QR Code para abrir o app <strong>Rede Saúde ID</strong> no celular ou aponte a
               câmera para ele. Assim que a credencial profissional for aprovada, será solicitado o
               compartilhamento dos dados do paciente.
             </p>
@@ -318,7 +318,7 @@ export function VerificacaoProfissional({
               <button
                 type="button"
                 onClick={abrirAppPaciente}
-                aria-label="Abrir app Saúde iD para ler o QR Code"
+                aria-label="Abrir app Rede Saúde ID para ler o QR Code"
                 className="group relative rounded-2xl border border-neutral-200 p-3 transition-colors hover:border-[#31587F]"
               >
                 <MockQrCode conteudo={urlPopup} />
@@ -344,7 +344,7 @@ export function VerificacaoProfissional({
               Aguardando credencial profissional...
             </h2>
             <p className="mt-2 text-sm text-neutral-600">
-              A credencial do profissional está sendo validada no app <strong>Saúde iD</strong>.
+              A credencial do profissional está sendo validada no app <strong>Rede Saúde ID</strong>.
               Depois da aprovação, será exibido o QR Code do paciente.
             </p>
 
@@ -373,7 +373,7 @@ export function VerificacaoProfissional({
               <button
                 type="button"
                 onClick={abrirCompartilhamentoPaciente}
-                aria-label="Abrir app Saúde iD para autorização do paciente"
+                aria-label="Abrir app Rede Saúde ID para autorização do paciente"
                 className="group relative rounded-2xl border border-neutral-200 p-3 transition-colors hover:border-[#542CC8]"
               >
                 <MockQrCode conteudo={urlCompartilhamentoPaciente} />

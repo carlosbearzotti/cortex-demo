@@ -124,7 +124,7 @@ export function QrApresentacao() {
 
       <div className="max-w-md rounded-xl bg-[#EDF4FF] p-4 text-center">
         <p className="text-sm text-[#01496A]">
-          O público pode escanear este QR Code com o app <strong>5G Saúde</strong> para autorizar
+          O público pode escanear este QR Code com o app <strong>Rede Saúde</strong> para autorizar
           o compartilhamento de credencial com o profissional.
         </p>
       </div>

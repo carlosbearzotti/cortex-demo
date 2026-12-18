@@ -50,7 +50,7 @@ export function LoginProfissional({ onEntrar, onVoltar }: LoginProfissionalProps
         </div>
         <h1 className="mt-5 text-xl font-bold">Área do Profissional</h1>
         <p className="mt-1 text-center text-sm text-neutral-500">
-          Acesse suas credenciais Saúde iD.
+          Acesse suas credenciais Rede Saúde ID.
         </p>
       </div>
 

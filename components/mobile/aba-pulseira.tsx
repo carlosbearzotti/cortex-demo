@@ -24,7 +24,7 @@ export function AbaPulseira() {
               <Watch className="size-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-neutral-900">Pulseira 5GSaúde</p>
+              <p className="text-sm font-bold text-neutral-900">Pulseira Rede Saúde</p>
               <p className="text-xs text-neutral-500">Sincronizado há 2 minutos</p>
             </div>
           </div>
